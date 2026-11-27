@@ -222,7 +222,7 @@ dialog::backdrop{background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
   <div class="form">
    <div><label for="proj">Projekt</label><input id="proj" placeholder="z. B. Tatort – Folge 1182" autocomplete="off"></div>
    <div><label>Honorarbasis</label><div class="seg" id="mode"><button type="button" data-m="d">Tagesgage</button><button type="button" data-m="h">Stunden</button></div></div>
-   <div><label for="rate" id="rateL">Tagesgage</label><input id="rate" inputmode="decimal"></div>
+   <div><label for="rate" id="rateL">Tagesgage</label><input id="rate" inputmode="decimal" placeholder="z. B. 400"></div>
    <div><label for="cur">Währung</label><select id="cur"><option>EUR</option><option>CHF</option><option>USD</option><option>GBP</option></select></div>
    <div><label for="days">Drehtage</label><input id="days" type="number" min="1" max="60" step="1"></div>
    <div><label for="hrs">Stunden am Set <small>pro Tag, inkl. Pause</small></label><input id="hrs" inputmode="decimal" placeholder="13 oder 07:00-20:00"></div>
@@ -376,8 +376,8 @@ dialog::backdrop{background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
-const VERSION='3.3.4';
-const CHANGELOG=['3.3.0 – Alle Kacheln frei in Breite und Höhe skalierbar (Anordnen-Modus: Ecke ziehen), Lücken schließen sich automatisch. Drehschluss mit Korrektur: Beginn, Ende und Pause per ±15 Min./±1 Std. anpassen, dann speichern. Wochendiagramm entfernt.','3.2.0 – Zeiterfassung am Laptop als schmale Seitenleiste wie am Handy. Link „Time Tracker“ oben entfernt.','3.1.0 – Neuer Name: Wrap, mit neuem Logo und App-Symbol.','3.0.0 – Web-App fürs Handy und den Laptop mit Sync (Worker + Sync-Code oder Claude-Konto). Zeiterfassung eingebaut (Symbol oben): Drehbeginn, Pause, Drehschluss – der Tag wird automatisch unter Drehtage einsortiert.','2.1.0 – Raster entfernt. Wählbare Berechnungsmodelle (TV FFS 2025, bvft/TV FFS 2018, Freie Praxis 9 Std., eigene Werte), Teiler für den Stundensatz, Tagesgage als Minimum, Samstag/Sonntag/Feiertag-Zuschläge pro Drehtag.','2.0.0 – Glas-Kacheln frei verschiebbar (langer Druck), 3 Layouts, Farbthema & Transparenz, eine Kachel pro Drehtag, Drag & Drop aus der Zeiterfassung, Kunden-Info-PDF, installierbar als Programm.','1.0.0 – Erster Überstundenrechner mit PDF-, CSV- und JSON-Export.'];
+const VERSION='3.4.0';
+const CHANGELOG=['3.4.0 – Start mit leeren Werten (0,00 €) und 1 Drehtag.','3.3.0 – Alle Kacheln frei in Breite und Höhe skalierbar (Anordnen-Modus: Ecke ziehen), Lücken schließen sich automatisch. Drehschluss mit Korrektur: Beginn, Ende und Pause per ±15 Min./±1 Std. anpassen, dann speichern. Wochendiagramm entfernt.','3.2.0 – Zeiterfassung am Laptop als schmale Seitenleiste wie am Handy. Link „Time Tracker“ oben entfernt.','3.1.0 – Neuer Name: Wrap, mit neuem Logo und App-Symbol.','3.0.0 – Web-App fürs Handy und den Laptop mit Sync (Worker + Sync-Code oder Claude-Konto). Zeiterfassung eingebaut (Symbol oben): Drehbeginn, Pause, Drehschluss – der Tag wird automatisch unter Drehtage einsortiert.','2.1.0 – Raster entfernt. Wählbare Berechnungsmodelle (TV FFS 2025, bvft/TV FFS 2018, Freie Praxis 9 Std., eigene Werte), Teiler für den Stundensatz, Tagesgage als Minimum, Samstag/Sonntag/Feiertag-Zuschläge pro Drehtag.','2.0.0 – Glas-Kacheln frei verschiebbar (langer Druck), 3 Layouts, Farbthema & Transparenz, eine Kachel pro Drehtag, Drag & Drop aus der Zeiterfassung, Kunden-Info-PDF, installierbar als Programm.','1.0.0 – Erster Überstundenrechner mit PDF-, CSV- und JSON-Export.'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LSK='setzeit_v2',LSU='setzeit_ui_v2';
@@ -391,8 +391,9 @@ const MODELS={
  free9:{n:'Freie Praxis 9 Std. (Werbung, Imagefilm, Doku)',v:{norm:'9',div:'9',a2:'10',a3:'12',p1:'25',p2:'50',p3:'70',minDay:true},d:'Tagesgage für 9 reine Arbeitsstunden, Stundensatz = Tagesgage ÷ 9. 10. Stunde +25 %, 11. und 12. Stunde +50 %, ab der 13. Stunde +70 % (verhandelbar bis +100 %). Verbreitete Praxis bei freien Kamera- und Tonleuten; kein Tarifvertrag.'},
  custom:{n:'Eigene Werte',v:null,d:'Eigene Stufen und Zuschläge – in den Einstellungen unter Berechnung.'}};
 const CALC_DEF=Object.assign({model:'ffs25',pause:'60',sat:'25',sun:'75',hol:'100'},MODELS.ffs25.v);
-const DEF=Object.assign({proj:'',cur:'EUR',mode:'d',rate:'400',days:'5',hrs:'13',start:'',rows:[]},CALC_DEF);
+const DEF=Object.assign({proj:'',cur:'EUR',mode:'d',rate:'',days:'1',hrs:'',start:'',rows:[]},CALC_DEF,{pause:'0'});
 let S=Object.assign({},DEF,load(LSK)||{});if(!S.model)Object.assign(S,CALC_DEF);if(!S.div)S.div=S.norm;if(S.minDay===undefined)S.minDay=true;if(!S.start)S.start=todayISO();if(!Array.isArray(S.rows))S.rows=[];
+if(!S.zeroV1){S.zeroV1=1;try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}if(S.rate==='400'&&S.hrs==='13'&&S.days==='5'&&!S.rows.some(x=>x&&(x.hrs||x.src||x.pause))){S.rate='';S.hrs='';S.days='1';S.pause='0';S.rows=[];S._t=Date.now();try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}}}
 const IDS=['timer','input','total','days','reg','o1','o2','o3','export','info'];
 const PRESETS={
  std:{order:['timer','total','reg','o1','o2','o3','input','days','export','info'],span:{timer:4,total:8,reg:2,o1:2,o2:2,o3:2,input:8,days:8,export:4,info:8},dense:false},
@@ -512,13 +513,14 @@ const dateOf=i=>i===0?S.start:(S.rows[i].date||addDays(S.start,i));
 let R=null;
 function compute(){
  const bad=[],g=k=>num(S[k]);
- const rateIn=g('rate'),N=g('norm'),DV=g('div'),A2=g('a2'),A3=g('a3'),p1=g('p1'),p2=g('p2'),p3=g('p3'),n=parseInt(S.days),dh=hrsOf(S.hrs),dp=g('pause');
- if(!(rateIn>0))bad.push('rate');if(S.mode==='d'&&!(DV>0))bad.push('div');if(!(N>0&&N<=24))bad.push('norm');if(!(A2>=N))bad.push('a2');if(!(A3>=A2))bad.push('a3');
+ const rateIn=g('rate'),N=g('norm'),DV=g('div'),A2=g('a2'),A3=g('a3'),p1=g('p1'),p2=g('p2'),p3=g('p3'),n=parseInt(S.days),dh=S.hrs===''?0:hrsOf(S.hrs),dp=S.pause===''?0:g('pause');
+ const rIn=S.rate===''?0:rateIn;
+ if(S.rate!==''&&!(rateIn>0))bad.push('rate');if(S.mode==='d'&&!(DV>0))bad.push('div');if(!(N>0&&N<=24))bad.push('norm');if(!(A2>=N))bad.push('a2');if(!(A3>=A2))bad.push('a3');
  [['p1',p1],['p2',p2],['p3',p3]].forEach(([k,v])=>{if(!(v>=0))bad.push(k)});
- if(!(n>=1&&n<=60))bad.push('days');if(!(dh>0&&dh<=24))bad.push('hrs');if(!(dp>=0))bad.push('pause');
+ if(!(n>=1&&n<=60))bad.push('days');if(S.hrs!==''&&!(dh>0&&dh<=24))bad.push('hrs');if(!(dp>=0))bad.push('pause');
  ['rate','norm','div','a2','a3','p1','p2','p3','days','hrs','pause'].forEach(k=>$(k).classList.toggle('bad',bad.includes(k)));
  if(bad.length)return{ok:false};
- const cfg={normalHours:N,tier2From:A2,tier3From:A3,tier1Pct:p1,tier2Pct:p2,tier3Pct:p3,hourlyRate:S.mode==='d'?rateIn/DV:rateIn,dayRate:S.mode==='d'?rateIn:0,minDay:!!S.minDay};
+ const cfg={normalHours:N,tier2From:A2,tier3From:A3,tier1Pct:p1,tier2Pct:p2,tier3Pct:p3,hourlyRate:S.mode==='d'?rIn/DV:rIn,dayRate:S.mode==='d'?rIn:0,minDay:!!S.minDay};
  const KP={sat:num(S.sat)||0,sun:num(S.sun)||0,hol:num(S.hol)||0};
  syncRows();
  const days=S.rows.map((r,i)=>{const hs=r.hrs!==''?hrsOf(r.hrs):dh,pa=r.pause!==''?num(r.pause):dp,ok=hs>=0&&hs<=24&&pa>=0&&pa/60<=hs;
@@ -526,7 +528,7 @@ function compute(){
  if(days.some(d=>!d.okRow))return{ok:false,days,cfg};
  const T={hours:{reg:0,o1:0,o2:0,o3:0,net:0},amount:{reg:0,o1:0,o2:0,o3:0,day:0},total:0};
  days.forEach(d=>{T.amount.day+=d.amount.day;for(const k of['reg','o1','o2','o3']){T.hours[k]+=d.hours[k];T.amount[k]+=d.amount[k]}T.hours.net+=d.netHours;T.total+=d.total});
- return{ok:true,cfg,days,T,rateIn};
+ return{ok:true,cfg,days,T,rateIn:rIn,complete:rIn>0&&T.hours.net>0};
 }
 
 /* ===== Drehtag-Kacheln ===== */
@@ -535,8 +537,8 @@ function renderDays(){
  $('dayList').innerHTML=S.rows.map((r,i)=>`<div class="day" data-i="${i}">
   <div class="dtop"><b>Tag ${i+1}</b><span data-wd></span></div>
   <input type="date" data-k="date" value="${esc(dateOf(i))}" aria-label="Datum Tag ${i+1}">
-  <div class="dg"><div><label>Std. am Set</label><input data-k="hrs" inputmode="decimal" value="${esc(r.hrs)}" placeholder="${esc(S.hrs)}" aria-label="Stunden Tag ${i+1}"></div>
-   <div><label>Pause Min.</label><input data-k="pause" inputmode="numeric" value="${esc(r.pause)}" placeholder="${esc(S.pause)}" aria-label="Pause Tag ${i+1}"></div></div>
+  <div class="dg"><div><label>Std. am Set</label><input data-k="hrs" inputmode="decimal" value="${esc(r.hrs)}" placeholder="${esc(S.hrs||'0')}" aria-label="Stunden Tag ${i+1}"></div>
+   <div><label>Pause Min.</label><input data-k="pause" inputmode="numeric" value="${esc(r.pause)}" placeholder="${esc(S.pause||'0')}" aria-label="Pause Tag ${i+1}"></div></div>
   <select data-k="kind" aria-label="Tagesart Tag ${i+1}"><option value="">Tagesart: automatisch</option>${Object.entries(KINDS).map(([k,l])=>`<option value="${k}"${r.kind===k?' selected':''}>${l}</option>`).join('')}</select>
   <div class="dres"><span data-net></span><b data-amt></b></div><div class="mbar" data-bar></div></div>`).join('');
 }
@@ -554,8 +556,8 @@ function render(){
   el.querySelector('[data-amt]').textContent=d.okRow?money(d.total):'–';
   el.querySelectorAll('input[data-k=hrs],input[data-k=pause]').forEach(x=>x.classList.toggle('bad',!d.okRow));
   el.querySelector('[data-bar]').innerHTML=d.okRow?['reg','o1','o2','o3'].map(k=>`<i style="width:${d.netHours?d.hours[k]/Math.max(d.netHours,res.cfg.tier3From+1)*100:0}%;background:${COLS[k]}"></i>`).join(''):''});
- ['xPdf','xCsv','xJson','xCopy','xInfo'].forEach(id=>$(id).disabled=!res.ok);
- $('expHint').textContent=res.ok?'Alles ausgefüllt – wähle ein Format.':'Export wird frei, sobald alle Angaben stimmen (rot markierte Felder prüfen).';
+ const full=res.ok&&res.complete;['xPdf','xCsv','xJson','xCopy','xInfo'].forEach(id=>$(id).disabled=!full);
+ $('expHint').textContent=full?'Alles ausgefüllt – wähle ein Format.':res.ok?'Trage Tagesgage und Arbeitsstunden ein – dann wird der Export frei.':'Export wird frei, sobald alle Angaben stimmen (rot markierte Felder prüfen).';
  if(!res.ok){$('total').textContent='–';$('sub').textContent='Bitte Eingaben prüfen.';$('bar').innerHTML='';$('note').textContent='';$('dsum').textContent='';
   ['reg','o1','o2','o3'].forEach(k=>{const w=$('w-'+k);w.querySelector('[data-h]').textContent='–';w.querySelector('[data-e]').textContent='';w.querySelector('[data-x]').textContent=''});return}
  const{T,cfg,days}=res,n=days.length;
