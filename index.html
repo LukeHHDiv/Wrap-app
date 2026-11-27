@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141519'/%3E%3Cg transform='translate(6.4 6.4) scale(.8)'%3E%3Cpath d='M46 24a16 16 0 1 0 2 12' fill='none' stroke='%23a78bfa' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M47 14v11H36' fill='none' stroke='%23a78bfa' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23a78bfa'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="shortcut icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -405,7 +408,7 @@ dialog::backdrop{background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
-const VERSION='3.5.0';
+const VERSION='3.5.1';
 const CHANGELOG=['3.5.0 – Mehrere Projekte speichern (Auswahl oben in den Eingaben), Zurücksetzen-Knopf, Maske für eigene Werte direkt im Rechner. Modell TV FFS 2018: 11. und 12. Std. je +25 %.','3.4.0 – Start mit leeren Werten (0,00 €) und 1 Drehtag.','3.3.0 – Alle Kacheln frei in Breite und Höhe skalierbar (Anordnen-Modus: Ecke ziehen), Lücken schließen sich automatisch. Drehschluss mit Korrektur: Beginn, Ende und Pause per ±15 Min./±1 Std. anpassen, dann speichern. Wochendiagramm entfernt.','3.2.0 – Zeiterfassung am Laptop als schmale Seitenleiste wie am Handy. Link „Time Tracker“ oben entfernt.','3.1.0 – Neuer Name: Wrap, mit neuem Logo und App-Symbol.','3.0.0 – Web-App fürs Handy und den Laptop mit Sync (Worker + Sync-Code oder Claude-Konto). Zeiterfassung eingebaut (Symbol oben): Drehbeginn, Pause, Drehschluss – der Tag wird automatisch unter Drehtage einsortiert.','2.1.0 – Raster entfernt. Wählbare Berechnungsmodelle (TV FFS 2025, bvft/TV FFS 2018, Freie Praxis 9 Std., eigene Werte), Teiler für den Stundensatz, Tagesgage als Minimum, Samstag/Sonntag/Feiertag-Zuschläge pro Drehtag.','2.0.0 – Glas-Kacheln frei verschiebbar (langer Druck), 3 Layouts, Farbthema & Transparenz, eine Kachel pro Drehtag, Drag & Drop aus der Zeiterfassung, Kunden-Info-PDF, installierbar als Programm.','1.0.0 – Erster Überstundenrechner mit PDF-, CSV- und JSON-Export.'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
