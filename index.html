@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wrap">
+<meta name="theme-color" content="#0a0b0d">
+<title>Wrap</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":[]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhiges Werkzeug für den Set-Alltag, dunkel, glasig, präzise.
+   IDEA: ein Leuchtpult mit Raster – Glas-Kacheln liegen frei auf dem Raster und lassen sich umsortieren.
+   PICTURE: großes Live-Honorar, Stufen-Kacheln, eine Kachel pro Drehtag.
+   COLOUR and TYPE: Graphit/Weiß, Akzent frei wählbar (Farben bis Grautöne), Rot nur für die 3. Überstunde. Manrope.
+   LAYOUT: 12er-Raster, 3 Vorlagen, Kacheln per langem Druck verschiebbar; unter 700px eine Spalte. */
+:root{--ac:#7fd1a8;--alpha:.55;--blur:18px;--o3:#ff6a4d;--r:20px}
+body[data-mode=dark]{color-scheme:dark;--bg:#0a0b0d;--ink:#f3f3f1;--mute:#9b9da4;--line:rgba(255,255,255,.10);--glass:22,23,27;--field:rgba(255,255,255,.055);--grid:rgba(255,255,255,.045)}
+body[data-mode=light]{color-scheme:light;--bg:#e6e7ec;--ink:#15161a;--mute:#5b5e68;--line:rgba(0,0,0,.10);--glass:255,255,255;--field:rgba(0,0,0,.04);--grid:rgba(0,0,0,.055)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+ background:radial-gradient(70vw 60vw at 0% -10%,color-mix(in srgb,var(--ac) 9%,transparent),transparent 62%),radial-gradient(60vw 50vw at 105% 40%,color-mix(in srgb,var(--ac) 5%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) max(3vw,12px,env(safe-area-inset-right)) 10px max(3vw,12px,env(safe-area-inset-left));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(var(--glass),.35);border-bottom:1px solid var(--line);app-region:drag}
+.top a,.top button{app-region:no-drag}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin-right:auto;white-space:nowrap}
+.brand svg{width:30px;height:30px;flex:none}
+.brand small{font-weight:500;color:var(--mute);font-size:13px}
+.lnk{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);text-decoration:none;font:600 14px Manrope,system-ui,sans-serif;white-space:nowrap}
+.icb{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.icb svg{width:22px;height:22px}
+.icb.on{border-color:var(--ac);color:var(--ac)}
+.icb.run{background:var(--ac);border-color:var(--ac);color:#111;animation:pul 1.8s ease-in-out infinite}
+@keyframes pul{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ac) 28%,transparent)}}
+.clk{font-size:clamp(36px,15cqw,68px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.tstat{color:var(--mute);font-size:14px;margin:8px 0 16px;min-height:1.5em}
+.tbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px}
+.btn.big{min-height:56px;font-size:16px}
+.btn.stop{background:var(--o3);border-color:var(--o3);color:#111}
+.tsec{margin-top:18px}
+.tsec h4{font-size:13px;color:var(--mute);font-weight:600;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:15px}
+.ent:last-child{border-bottom:0}
+.ent .tm{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ent input{height:38px;width:auto;min-width:0;padding:0 8px;font-size:15px}
+.ent b{white-space:nowrap}
+.icx{width:38px;height:38px;border-radius:10px;border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
+.icx:hover{background:var(--field);color:var(--ink)}
+.wkr{display:grid;grid-template-columns:30px minmax(0,1fr) 58px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.wkr .trk{height:8px;border-radius:4px;background:var(--field);overflow:hidden}.wkr .trk i{display:block;height:100%;background:var(--ac)}
+.wkr .h{text-align:right;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.wkr.today span:first-child{color:var(--ac);font-weight:700}
+.add3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:end}
+.add3 input{height:42px;padding:0 8px}
+.day.flash{animation:fl 1.6s ease-out}
+.adjr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 10px;align-items:center;margin:10px 0}
+.adjr input{height:46px;font-size:18px;font-variant-numeric:tabular-nums}
+.adjb{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
+.adjb button{flex:1 1 0;min-height:40px;min-width:0;white-space:nowrap;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:700 14px Manrope,system-ui,sans-serif;cursor:pointer;padding:0 10px}
+.adjb button:hover{border-color:var(--ac)}
+.sumbox{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px;border-radius:14px;background:var(--field);margin-top:12px;font-weight:700}
+.sumbox span{color:var(--mute);font-weight:500}
+.sfoot{position:sticky;bottom:-20px;margin:14px -20px -20px;padding:12px 20px 20px;background:rgba(var(--glass),.98);border-top:1px solid var(--line)}
+@media(max-width:480px){.adjr{grid-template-columns:minmax(0,1fr);gap:6px}.adjb{grid-column:1}.sfoot .btn{flex:1}}
+@keyframes fl{0%{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 22%,transparent)}}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+@container (max-width:440px){.add3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add3>div:first-child,.add3 .btn{grid-column:1/-1}}
+main{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:18px max(3vw,12px,env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) max(3vw,12px,env(safe-area-inset-left))}
+.stage{display:block}
+#side{display:none}
+body.withside .stage{display:grid;grid-template-columns:minmax(330px,390px) minmax(0,1fr);gap:16px;align-items:start}
+body.withside #side{display:block;position:sticky;top:calc(80px + env(safe-area-inset-top));max-height:calc(100vh - 100px);overflow-y:auto;overscroll-behavior:contain;border-radius:var(--r);scrollbar-width:thin}
+#side .w{grid-column:auto}
+#side .wctl{display:none!important}
+.edit #side .w{animation:none;outline:0;cursor:auto}.edit #side .w>*{pointer-events:auto}
+#grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:16px;row-gap:0;grid-auto-rows:4px;grid-auto-flow:row dense;align-items:start}
+.w.fixh{overflow:auto;scrollbar-width:thin}
+.rsz{display:none}
+.edit .rsz{display:block;position:absolute;right:6px;bottom:6px;width:30px;height:30px;cursor:nwse-resize;touch-action:none;z-index:4;border-right:3px solid var(--ac);border-bottom:3px solid var(--ac);border-radius:0 0 12px 0}
+.edit .w.rs{animation:none;outline-style:solid}
+.szi{position:absolute;left:10px;bottom:10px;font:700 12px Manrope,system-ui,sans-serif;color:var(--ac);display:none}.edit .w.rs .szi{display:block}
+.w{container-type:inline-size;grid-column:span var(--span,6);background:rgba(var(--glass),var(--alpha));backdrop-filter:blur(var(--blur)) saturate(1.3);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.3);border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,2vw,26px);position:relative;box-shadow:0 10px 40px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.06);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;transition:transform .2s,box-shadow .2s}
+.w[hidden]{display:none}
+.w input,.w textarea,.info p,.rules{user-select:text;-webkit-user-select:text}
+.wt{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.wt{flex-wrap:wrap}.wt>.row{flex-wrap:nowrap}
+body.dense .w{padding:14px}body.dense #grid{column-gap:10px}
+/* Bearbeiten */
+.wctl{display:none;position:absolute;top:8px;right:8px;gap:4px;z-index:3}
+.edit .wctl{display:flex}
+.edit .w{cursor:grab;touch-action:none;animation:wig .35s ease-in-out infinite alternate;outline:1.5px dashed color-mix(in srgb,var(--ac) 60%,transparent);outline-offset:3px}
+.edit .w>*:not(.wctl):not(.rsz){pointer-events:none;user-select:none}
+.edit .w.lift{animation:none;transform:scale(1.03);box-shadow:0 24px 60px rgba(0,0,0,.45);z-index:5;pointer-events:none;opacity:.92}
+@keyframes wig{from{transform:rotate(-.25deg)}to{transform:rotate(.25deg)}}
+.wctl button{height:30px;min-width:34px;border-radius:9px;border:1px solid var(--line);background:rgba(var(--glass),.95);color:var(--ink);font:700 12px Manrope,system-ui,sans-serif;cursor:pointer;padding:0 7px}
+.wctl button.on{background:var(--ac);color:#111;border-color:var(--ac)}
+#ebar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:none;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:10px;border-radius:18px;background:rgba(var(--glass),.9);backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.4);width:max-content;max-width:calc(100% - 24px)}
+.edit #ebar{display:flex}
+.edit .w{padding-top:50px}.edit #toast{bottom:96px}
+#ebar span{font-size:14px;color:var(--mute);padding:0 6px}
+/* Formular */
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 16px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+label small,.hint{color:var(--mute);font-weight:500}
+input,select,textarea{width:100%;height:48px;background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:16px Manrope,sans-serif;padding:0 13px}
+textarea{height:160px;padding:12px;font:14px/1.45 ui-monospace,Menlo,monospace}
+select option{background:var(--bg)}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+input.bad{border-color:var(--o3)}
+.seg{display:flex;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:3px;height:48px}
+.seg button{flex:1;border:0;background:none;color:var(--mute);font:600 14px Manrope,system-ui,sans-serif;border-radius:9px;cursor:pointer;white-space:nowrap;padding:0 4px;min-width:0}
+.seg button.on{background:var(--ac);color:#111}
+.btn{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:600 15px Manrope,system-ui,sans-serif;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
+.btn:hover:not(:disabled){border-color:color-mix(in srgb,var(--ac) 60%,transparent)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.pri{background:var(--ac);color:#111;border-color:var(--ac)}
+.btn.sm{min-height:36px;font-size:13px;padding:0 12px}
+/* Ergebnis */
+.total{font-size:clamp(32px,13cqw,76px);font-weight:800;line-height:1.02;letter-spacing:-.02em;white-space:nowrap}
+.sub{color:var(--mute);margin-top:6px}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--field);margin-top:18px}
+.bar i{display:block;height:100%;transition:width .35s}
+.note{color:var(--mute);margin-top:14px;font-size:14px}
+.tierw .hrs{font-size:clamp(22px,12cqw,34px);font-weight:800;margin:2px 0;white-space:nowrap}
+.tierw .eur{color:var(--mute);font-size:14px}
+.tierw [data-e]{white-space:nowrap}
+.wt>span:first-child{flex:none}
+#tProj{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container (max-width:360px){.form{grid-template-columns:minmax(0,1fr)}}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+/* Drehtage */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.day{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px;transition:border-color .2s,background .2s}
+.day.drop,#w-days.drop{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.dtop{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.dtop b{font-size:15px}.dtop span{color:var(--mute);font-size:13px;white-space:nowrap}
+.day input,.day select{height:42px;padding:0 10px}
+.mdl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.mdl select{max-width:420px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;font-size:14px;margin:10px 0 0}.chk input{width:22px;height:22px}
+.dg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px}
+.dg label{font-size:12px;color:var(--mute);margin-bottom:3px}
+.dres{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;gap:6px}
+.dres b{font-size:15px}
+.mbar{display:flex;height:6px;border-radius:4px;overflow:hidden;background:rgba(127,127,127,.15)}
+.mbar i{display:block;height:100%}
+.dsum{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;font-weight:700}
+.drophint{font-size:13px;color:var(--mute);margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.status{margin-top:10px;font-size:14px;color:var(--mute);min-height:1.5em}
+/* Info */
+.info p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.rules{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 12px}
+.rules td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.rules td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.src{font-size:13px;color:var(--mute);padding-left:18px;margin:6px 0 0}
+.src a{color:var(--ink)}
+/* Einstellungen */
+dialog{border:1px solid var(--line);border-radius:22px;background:rgba(var(--glass),.96);backdrop-filter:blur(24px);color:var(--ink);width:min(640px,94vw);max-height:90vh;padding:0;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
+.dh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:rgba(var(--glass),.98);border-bottom:1px solid var(--line);z-index:2}
+.dh b{font-size:18px}
+.db{padding:6px 20px 20px}
+.db h3{font-size:14px;color:var(--mute);font-weight:600;margin:18px 0 10px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:38px;height:38px;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
+.sw button.on{border-color:var(--ink)}
+.rng{display:grid;grid-template-columns:110px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.rng input{height:30px;padding:0;accent-color:var(--ac);background:none;border:0}
+.tiers{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:center}
+.brands{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.brands button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:700 14px Manrope,system-ui,sans-serif;cursor:pointer}
+.brands button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.brands svg{width:40px;height:40px}.brands small{font-weight:500;color:var(--mute);font-size:12px;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:40;padding:12px 16px;border-radius:14px;background:rgba(var(--glass),.95);border:1px solid var(--ac);transition:.25s;display:flex;gap:10px;align-items:center;max-width:calc(100% - 24px)}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+@media(max-width:700px){.brand small,.lnk span{display:none}}
+@media(max-width:480px){.form{grid-template-columns:minmax(0,1fr)}.w.tierw{grid-column:span 6!important}}
+@media(prefers-reduced-motion:reduce){.edit .w,.icb.run,.day.flash{animation:none}.bar i{transition:none}}
+@media print{.top,#ebar{display:none}}
+</style>
+</head>
+<body data-mode="dark">
+<header class="top">
+ <div class="brand" id="brand"></div>
+ <a class="lnk" id="lnkValo" href="#" target="_blank" rel="noopener" title="Valo öffnen">€ <span>Valo</span></a>
+ <button class="icb" id="tmrBtn" type="button" aria-label="Zeiterfassung ein- oder ausblenden" title="Zeiterfassung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.6M10 2.5h4M12 2.5v3.5M18.6 6.4l1.4-1.4"/></svg></button>
+ <button class="icb" id="gear" type="button" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<main>
+<div class="stage"><aside id="side" aria-label="Zeiterfassung"></aside>
+<div id="grid">
+ <section class="w" data-w="timer" id="w-timer">
+  <div class="wt"><span>Zeiterfassung</span><span class="hint" id="tProj" style="font-size:13px"></span></div>
+  <div class="tgrid"><div>
+  <div class="clk" id="tClock">0:00:00</div>
+  <div class="tstat" id="tStat"></div>
+  <div class="tbtns" id="tBtns"></div>
+  <div class="hint" style="font-size:12.5px;margin-top:10px">Bei „Drehschluss“ wird der Tag automatisch unter Drehtage &amp; Arbeitsstunden einsortiert – Beginn, Ende und Pausen aus deinen Einträgen.</div>
+  </div><div>
+  <div class="tsec"><h4><span id="tDayLab">Heute</span><span id="tDaySum"></span></h4><div id="tList"></div></div>
+  <div class="tsec"><h4><span>Zeit nachtragen</span></h4>
+   <div class="add3"><div><label class="hint" style="font-size:12px;margin-bottom:3px" for="aDate">Datum</label><input type="date" id="aDate"></div><div><label class="hint" style="font-size:12px;margin-bottom:3px" for="aFrom">Von</label><input type="time" id="aFrom" value="07:00"></div><div><label class="hint" style="font-size:12px;margin-bottom:3px" for="aTo">Bis</label><input type="time" id="aTo" value="12:00"></div><button class="btn" id="aAdd" type="button" style="min-height:42px">Eintragen</button></div></div>
+  <div class="tsec">
+   <div class="row" style="margin-top:4px"><button class="btn sm" id="tAll" type="button">Alle Tage übernehmen</button><button class="btn sm" id="tCsv" type="button">CSV kopieren</button></div></div>
+  </div></div>
+ </section>
+ <section class="w" data-w="input" id="w-input">
+  <div class="form">
+   <div><label for="proj">Projekt</label><input id="proj" placeholder="z. B. Tatort – Folge 1182" autocomplete="off"></div>
+   <div><label>Honorarbasis</label><div class="seg" id="mode"><button type="button" data-m="d">Tagesgage</button><button type="button" data-m="h">Stunden</button></div></div>
+   <div><label for="rate" id="rateL">Tagesgage</label><input id="rate" inputmode="decimal"></div>
+   <div><label for="cur">Währung</label><select id="cur"><option>EUR</option><option>CHF</option><option>USD</option><option>GBP</option></select></div>
+   <div><label for="days">Drehtage</label><input id="days" type="number" min="1" max="60" step="1"></div>
+   <div><label for="hrs">Stunden am Set <small>pro Tag, inkl. Pause</small></label><input id="hrs" inputmode="decimal" placeholder="13 oder 07:00-20:00"></div>
+  </div>
+ </section>
+
+ <section class="w" data-w="total" id="w-total" aria-live="polite">
+  <div class="wt" id="totLab">Geschätztes Honorar</div>
+  <div class="total" id="total">–</div>
+  <div class="sub" id="sub"></div>
+  <div class="bar" id="bar"></div>
+  <div class="note" id="note"></div>
+ </section>
+
+ <section class="w" data-w="days" id="w-days">
+  <div class="wt"><span>Drehtage &amp; Arbeitsstunden</span>
+   <span class="row" style="pointer-events:auto"><button class="btn sm" type="button" id="pasteBtn">Einfügen</button><label class="btn sm" style="margin:0">Datei<input type="file" id="fileIn" accept=".csv,.txt,.json,text/plain" hidden></label></span></div>
+  <div class="days" id="dayList"></div>
+  <div class="dsum" id="dsum"></div>
+  <div class="drophint">Tipp: Einen Tag oder eine Woche aus der Zeiterfassung hierher ziehen – auf eine Tageskachel für einen Tag, auf die Fläche für alle Tage. Pause in Minuten, unbezahlt.</div>
+ </section>
+
+ <section class="w tierw" data-w="reg" id="w-reg"><div class="wt"><span><i class="dot" style="background:var(--ink)"></i> Regulär</span></div><div class="hrs" data-h></div><div class="eur" data-e></div><div class="eur" data-x></div></section>
+ <section class="w tierw" data-w="o1" id="w-o1"><div class="wt"><span><i class="dot" style="background:var(--t1)"></i> 1. Überstunde</span></div><div class="hrs" data-h></div><div class="eur" data-e></div><div class="eur" data-x></div></section>
+ <section class="w tierw" data-w="o2" id="w-o2"><div class="wt"><span><i class="dot" style="background:var(--t2)"></i> 2. Überstunde</span></div><div class="hrs" data-h></div><div class="eur" data-e></div><div class="eur" data-x></div></section>
+ <section class="w tierw" data-w="o3" id="w-o3"><div class="wt"><span><i class="dot" style="background:var(--o3)"></i> 3. Überstunde</span></div><div class="hrs" data-h></div><div class="eur" data-e></div><div class="eur" data-x></div></section>
+
+ <section class="w" data-w="export" id="w-export">
+  <div class="wt">Export</div>
+  <div class="hint" id="expHint" style="font-size:14px"></div>
+  <div class="row" style="margin-top:12px">
+   <button class="btn pri" id="xPdf" type="button" disabled>PDF</button>
+   <button class="btn" id="xCsv" type="button" disabled>CSV / Excel</button>
+   <button class="btn" id="xJson" type="button" disabled>JSON für Valo</button>
+   <button class="btn" id="xCopy" type="button" disabled>Kopieren</button>
+  </div>
+  <div class="status" id="status"></div>
+ </section>
+
+ <section class="w info" data-w="info" id="w-info">
+  <div class="wt"><span>So setzt sich der Betrag zusammen</span><button class="btn sm" id="xInfo" type="button" style="pointer-events:auto">Kunden-Info (PDF)</button></div>
+  <div class="mdl"><label for="model2" style="margin:0">Berechnungsmodell</label><select id="model2" style="pointer-events:auto"></select></div>
+  <p id="mdlDesc" style="font-size:14px"></p>
+  <p>Pro Tag zählen die Stunden am Set abzüglich der unbezahlten Pause. Bis zur Normalarbeitszeit gilt der einfache Stundensatz, darüber steigt der Zuschlag stufenweise.</p>
+  <table class="rules" id="rules"></table>
+  <p style="font-size:13px">Grundlage: Tarifvertrag für Film- und Fernsehschaffende (TV FFS) und die Gagenempfehlung der Berufsvereinigung Filmton (bvft). Für Selbstständige auf Rechnung sind das Empfehlungen – die bvft rät, die Tarifzuschläge auch auf Rechnung anzusetzen. Was gilt, steht im Vertrag.</p>
+  <ul class="src">
+   <li><a href="https://focal.ch/prodvalue/working_conditions/germany.html" target="_blank" rel="noopener">FOCAL ProdValue: Arbeitsbedingungen Deutschland</a> – TV FFS ab 2025: 50-Std.-Woche (5 × 10 Std.), 11. Std. +25 %, 12. Std. +50 %, keine 13. Std.; Nacht +25 %, Samstag +25 %, Sonntag +75 %, Feiertag +100 %</li>
+   <li><a href="https://www.dgb.de/service/weiterer-service/tarifmeldungen/tarifmeldung/neuer-tarifvertrag-fuer-filmschaffende-groesster-fortschritt-seit-jahrzehnten/" target="_blank" rel="noopener">DGB-Tarifmeldung zum neuen TV FFS</a> – max. 12 Std. pro Tag, Zuschläge über 10 Std.</li>
+   <li><a href="https://www.bvft.de/wp-content/uploads/2026/04/bvft_Gagenempfehlung-Set-und-Postproduktion_01.2026.pdf" target="_blank" rel="noopener">bvft Gagenempfehlung 2026 (Filmton)</a> – Überstunden ab der 10. Arbeitsstunde, Zuschläge auch auf Rechnung</li>
+   <li><a href="https://www.bvft.de/wp-content/uploads/2023/10/bvft_Gagenempfehlung-Set-und-Postproduktion_2023.pdf" target="_blank" rel="noopener">bvft Gagenempfehlung 2023</a> – Regel nach TV FFS 2018: 1/10 der Tagesgage, 11./12. Std. +25 %, 13. Std. +60 %, danach +100 %</li>
+   <li><a href="https://produktionsallianz.de/wp-content/uploads/TV-FFS_2018-Endfassung-180710.pdf" target="_blank" rel="noopener">TV FFS 2018, Endfassung (Produktionsallianz)</a></li>
+   <li><a href="https://lausen.com/neue-fassung-des-tv-ffs-die-wichtigsten-aenderungen-des-manteltarifvertrages-im-ueberblick/" target="_blank" rel="noopener">Lausen Rechtsanwälte: TV FFS in der Fassung vom 12.10.2024</a> – Tageshöchstarbeitszeit 12 Std., Woche 60 Std.</li>
+  </ul>
+ </section>
+</div></div>
+</main>
+
+<div id="ebar"><span>Ziehen zum Verschieben</span>
+ <button class="btn sm" data-preset="std" type="button">Standard</button>
+ <button class="btn sm" data-preset="focus" type="button">Ergebnis groß</button>
+ <button class="btn sm" data-preset="compact" type="button">Kompakt</button>
+ <button class="btn sm pri" id="doneEdit" type="button">Fertig</button>
+</div>
+
+<dialog id="dlg">
+ <div class="dh"><b>Einstellungen</b><button class="icb" id="dlgX" type="button" aria-label="Schließen">✕</button></div>
+ <div class="db">
+  <h3>Darstellung</h3>
+  <div class="seg" id="modeSel" style="max-width:360px"><button type="button" data-v="auto">Automatisch</button><button type="button" data-v="dark">Dunkel</button><button type="button" data-v="light">Hell</button></div>
+  <h3>Farbthema</h3>
+  <div class="sw" id="swatches"></div>
+  <div class="rng" style="margin-top:12px"><span>Eigene Farbe</span><input type="color" id="acCustom" style="height:38px;width:60px;padding:2px;background:none;border:1px solid var(--line);border-radius:10px"><span></span></div>
+  <div class="rng"><span>Transparenz</span><input type="range" id="glass" min="0" max="100"><span id="glassV"></span></div>
+  <div class="rng"><span>Unschärfe</span><input type="range" id="blur" min="0" max="40"><span id="blurV"></span></div>
+
+  <h3>Layout</h3>
+  <div class="row">
+   <button class="btn sm" data-preset="std" type="button">Standard</button>
+   <button class="btn sm" data-preset="focus" type="button">Ergebnis groß</button>
+   <button class="btn sm" data-preset="compact" type="button">Kompakt</button>
+   <button class="btn sm pri" id="arrange" type="button">Kacheln anordnen</button>
+  </div>
+  <div class="hint" style="font-size:13px;margin-top:8px">Oder lange auf eine Kachel drücken. Im Anordnen-Modus: Größe ¼ bis ganz, ✕ blendet eine Kachel aus.</div>
+  <div class="row" id="hiddenList" style="margin-top:8px"></div>
+
+  <h3>Berechnung</h3>
+  <div class="mdl"><select id="model" aria-label="Berechnungsmodell"></select></div>
+  <div class="form">
+   <div><label for="norm">Normalarbeitszeit <small>Std. in der Tagesgage</small></label><input id="norm" inputmode="decimal"></div>
+   <div><label for="div">Teiler für Stundensatz <small>Tagesgage ÷</small></label><input id="div" inputmode="decimal"></div>
+   <div><label for="pause">Standardpause <small>Min., unbezahlt</small></label><input id="pause" type="number" min="0" step="5"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="minDay"> Tagesgage gilt als Minimum (kürzere Tage voll bezahlt)</label>
+  <div class="tiers" style="margin-top:12px">
+   <span></span><span class="hint" style="font-size:13px">ab Stunde</span><span class="hint" style="font-size:13px">Zuschlag %</span>
+   <b style="font-size:14px">1. Überstunde</b><input id="a1" disabled title="= Normalarbeitszeit"><input id="p1" inputmode="decimal">
+   <b style="font-size:14px">2. Überstunde</b><input id="a2" inputmode="decimal"><input id="p2" inputmode="decimal">
+   <b style="font-size:14px">3. Überstunde</b><input id="a3" inputmode="decimal"><input id="p3" inputmode="decimal">
+  </div>
+  <h3>Tageszuschläge <small class="hint">auf den ganzen Drehtag</small></h3>
+  <div class="form" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+   <div><label for="sat">Samstag %</label><input id="sat" inputmode="decimal"></div>
+   <div><label for="sun">Sonntag %</label><input id="sun" inputmode="decimal"></div>
+   <div><label for="hol">Feiertag %</label><input id="hol" inputmode="decimal"></div>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn sm" id="resetCalc" type="button">Modell-Vorgaben wiederherstellen</button></div>
+
+  <h3>Name &amp; Logo</h3>
+  <div class="brands" id="brands"></div>
+
+  <h3>Sync &amp; Geräte</h3>
+  <p class="hint" style="font-size:14px;margin:0 0 10px">Laptop und Handy mit derselben Worker-Adresse und demselben Sync-Code verbinden – dann sind Eingaben, Drehtage und Zeiterfassung überall gleich. Layout und Farben bleiben pro Gerät.</p>
+  <div class="form">
+   <div><label for="uW">Worker-Adresse</label><input id="uW" placeholder="https://setzeit.….workers.dev" autocomplete="off"></div>
+   <div><label for="uC">Sync-Code <small>wie ein Passwort</small></label><input id="uC" placeholder="mind. 8 Zeichen" autocomplete="off"></div>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn sm" id="genCode" type="button">Code erzeugen</button><button class="btn sm pri" id="syncNow" type="button">Speichern &amp; synchronisieren</button><button class="btn sm" id="pairLink" type="button">Link fürs Handy kopieren</button><button class="btn sm" id="inviteLink" type="button">Einladung für andere</button></div>
+  <div class="status" id="syncSt"></div>
+
+  <h3>Programme verknüpfen</h3>
+  <div class="form">
+   <div><label for="uValo">Valo (Adresse)</label><input id="uValo" placeholder="https://…"></div>
+  </div>
+
+  <h3>Programm</h3>
+  <div id="appInfo" class="hint" style="font-size:14px"></div>
+  <div class="row" style="margin-top:10px"><button class="btn sm pri" id="install" type="button" hidden>Als Programm installieren</button><button class="btn sm pri" id="pwaInstall" type="button" hidden>Auf diesem Gerät installieren</button><button class="btn sm" id="showLog" type="button">Neuerungen</button></div>
+  <div id="log" class="hint" style="font-size:13px;margin-top:8px" hidden></div>
+  <div class="hint" id="iosHint" style="font-size:13px;margin-top:8px" hidden>iPhone: in Safari auf „Teilen“ → „Zum Home-Bildschirm“ tippen.</div>
+ </div>
+</dialog>
+
+<dialog id="sdlg">
+ <div class="dh"><b>Drehtag abschließen</b><button class="icb" data-close type="button" aria-label="Schließen">✕</button></div>
+ <div class="db">
+  <p class="hint" style="font-size:14px;margin:4px 0 6px" id="sDay"></p>
+  <div class="adjr"><label for="sBeg" style="margin:0">Beginn</label><input type="time" id="sBeg"><div class="adjb" data-for="sBeg"><button type="button" data-m="-15">−15′</button><button type="button" data-m="15">+15′</button></div></div>
+  <div class="adjr"><label for="sEnd" style="margin:0">Ende</label><input type="time" id="sEnd"><div class="adjb" data-for="sEnd"><button type="button" data-m="-60">−1 Std.</button><button type="button" data-m="-15">−15′</button><button type="button" data-m="15">+15′</button><button type="button" data-m="60">+1 Std.</button></div></div>
+  <div class="adjr"><label for="sPause" style="margin:0">Pause <small>Min.</small></label><input type="number" id="sPause" min="0" step="5" inputmode="numeric"><div class="adjb" data-for="sPause"><button type="button" data-m="-15">−15′</button><button type="button" data-m="-5">−5′</button><button type="button" data-m="5">+5′</button><button type="button" data-m="15">+15′</button></div></div>
+  <div class="sumbox"><span>Bezahlt</span><b id="sNet">–</b></div>
+  <div class="row sfoot" style="justify-content:flex-end"><button class="btn" data-close type="button">Zurück – Zeit läuft weiter</button><button class="btn pri" id="sSave" type="button">Speichern unter Drehtage</button></div>
+ </div>
+</dialog>
+<dialog id="pdlg">
+ <div class="dh"><b>Stunden einfügen</b><button class="icb" data-close type="button" aria-label="Schließen">✕</button></div>
+ <div class="db">
+  <p class="hint" style="font-size:14px">CSV aus der Zeiterfassung oder Zeilen wie <code>24.11.2026 07:00-20:00 Pause 60</code> oder <code>2026-11-25 12,5</code>. Jede Zeile wird ein Drehtag.</p>
+  <textarea id="pasteTx" aria-label="Stunden einfügen"></textarea>
+  <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-close type="button">Abbrechen</button><button class="btn pri" id="pasteOk" type="button">Übernehmen</button></div>
+ </div>
+</dialog>
+<div id="toast" role="status"><span id="tmsg"></span><button class="btn sm" id="tbtn" type="button" hidden></button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const VERSION='3.3.0';
+const CHANGELOG=['3.3.0 – Alle Kacheln frei in Breite und Höhe skalierbar (Anordnen-Modus: Ecke ziehen), Lücken schließen sich automatisch. Drehschluss mit Korrektur: Beginn, Ende und Pause per ±15 Min./±1 Std. anpassen, dann speichern. Wochendiagramm entfernt.','3.2.0 – Zeiterfassung am Laptop als schmale Seitenleiste wie am Handy. Link „Time Tracker“ oben entfernt.','3.1.0 – Neuer Name: Wrap, mit neuem Logo und App-Symbol.','3.0.0 – Web-App fürs Handy und den Laptop mit Sync (Worker + Sync-Code oder Claude-Konto). Zeiterfassung eingebaut (Symbol oben): Drehbeginn, Pause, Drehschluss – der Tag wird automatisch unter Drehtage einsortiert.','2.1.0 – Raster entfernt. Wählbare Berechnungsmodelle (TV FFS 2025, bvft/TV FFS 2018, Freie Praxis 9 Std., eigene Werte), Teiler für den Stundensatz, Tagesgage als Minimum, Samstag/Sonntag/Feiertag-Zuschläge pro Drehtag.','2.0.0 – Glas-Kacheln frei verschiebbar (langer Druck), 3 Layouts, Farbthema & Transparenz, eine Kachel pro Drehtag, Drag & Drop aus der Zeiterfassung, Kunden-Info-PDF, installierbar als Programm.','1.0.0 – Erster Überstundenrechner mit PDF-, CSV- und JSON-Export.'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LSK='setzeit_v2',LSU='setzeit_ui_v2';
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const todayISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+
+const MODELS={
+ ffs25:{n:'TV FFS ab Mai 2025 (Film/TV, Tarif)',v:{norm:'10',div:'10',a2:'11',a3:'12',p1:'25',p2:'50',p3:'100',minDay:true},d:'Tagesgage für 10 Std. (50-Std.-Woche). 11. Stunde +25 %, 12. Stunde +50 %. Eine 13. Stunde ist nach dem neuen Tarif nicht mehr zulässig – falls sie doch anfällt, rechnet die 3. Stufe sie mit +100 %. Stundensatz = 1/10 der Tagesgage.'},
+ ffs18:{n:'bvft / TV FFS 2018 (ältere Regel)',v:{norm:'10',div:'10',a2:'12',a3:'13',p1:'25',p2:'60',p3:'100',minDay:true},d:'Empfehlung der Berufsvereinigung Filmton nach der Tarifeinigung 2018: 1/10 der Tagesgage, 11. und 12. Stunde +25 %, 13. Stunde +60 %, danach +100 %.'},
+ free9:{n:'Freie Praxis 9 Std. (Werbung, Imagefilm, Doku)',v:{norm:'9',div:'9',a2:'10',a3:'12',p1:'25',p2:'50',p3:'70',minDay:true},d:'Tagesgage für 9 reine Arbeitsstunden, Stundensatz = Tagesgage ÷ 9. 10. Stunde +25 %, 11. und 12. Stunde +50 %, ab der 13. Stunde +70 % (verhandelbar bis +100 %). Verbreitete Praxis bei freien Kamera- und Tonleuten; kein Tarifvertrag.'},
+ custom:{n:'Eigene Werte',v:null,d:'Eigene Stufen und Zuschläge – in den Einstellungen unter Berechnung.'}};
+const CALC_DEF=Object.assign({model:'ffs25',pause:'60',sat:'25',sun:'75',hol:'100'},MODELS.ffs25.v);
+const DEF=Object.assign({proj:'',cur:'EUR',mode:'d',rate:'400',days:'5',hrs:'13',start:'',rows:[]},CALC_DEF);
+let S=Object.assign({},DEF,load(LSK)||{});if(!S.model)Object.assign(S,CALC_DEF);if(!S.div)S.div=S.norm;if(S.minDay===undefined)S.minDay=true;if(!S.start)S.start=todayISO();if(!Array.isArray(S.rows))S.rows=[];
+const IDS=['timer','input','total','days','reg','o1','o2','o3','export','info'];
+const PRESETS={
+ std:{order:['timer','total','reg','o1','o2','o3','input','days','export','info'],span:{timer:4,total:8,reg:2,o1:2,o2:2,o3:2,input:8,days:8,export:4,info:8},dense:false},
+ focus:{order:['total','timer','reg','o1','o2','o3','input','days','export','info'],span:{total:12,timer:4,reg:2,o1:2,o2:2,o3:2,input:8,days:8,export:4,info:8},dense:false},
+ compact:{order:['input','total','timer','days','reg','o1','o2','o3','export','info'],span:{timer:4,input:4,total:4,days:12,reg:3,o1:3,o2:3,o3:3,export:5,info:7},dense:true}};
+const TT_URL='https://claude.ai/artifact/LErgzutVcFnXQSR8o3DsBq',VALO_URL='https://claude.ai/artifact/2VycHSYH9ynqu4VAuewmV5';
+const UDEF={mode:'dark',ac:'#7fd1a8',glass:55,blur:18,layout:'std',order:PRESETS.std.order.slice(),span:Object.assign({},PRESETS.std.span),dense:false,hidden:['timer'],w:'',c:'',brand:0,tt:TT_URL,valo:VALO_URL,ver:''};
+let U=Object.assign({},UDEF,load(LSU)||{});
+if(!U.brandV2){if(U.ver&&U.brand>0)U.brand=U.brand+1;else U.brand=0;U.brandV2=1}
+if(!U.layoutV4){U.layoutV4=1;if(U.layout!=='custom'&&PRESETS[U.layout]){U.order=PRESETS[U.layout].order.slice();U.span=Object.assign({},PRESETS[U.layout].span)}}
+if(!U.order.includes('timer')){U.order.unshift('timer');U.span.timer=4;if(!U.hidden.includes('timer'))U.hidden.push('timer')}
+const saveS=()=>{S._t=Date.now();store(LSK,S);schedulePush()},saveU=()=>store(LSU,U);
+
+/* ===== Name & Logo ===== */
+const BRANDS=[
+ {n:'Wrap',t:'Drehschluss – „That’s a wrap“',svg:()=>`<rect width="48" height="48" rx="11.5" fill="#a78bfa"/><g transform="scale(.75)"><path d="M46 24a16 16 0 1 0 2 12" fill="none" stroke="#1f1440" stroke-width="4.5" stroke-linecap="round"/><path d="M47 14v11H36" fill="none" stroke="#1f1440" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="4" fill="#1f1440"/></g>`},
+ {n:'Setzeit',t:'Uhr + Play: Zeit am Set',svg:c=>`<rect x="2" y="2" width="44" height="44" rx="13" fill="${c}"/><circle cx="24" cy="25" r="13" fill="none" stroke="#111" stroke-width="3.4"/><path d="M21 19.5v11l9-5.5z" fill="#111"/><path d="M20 6.5h8" stroke="#111" stroke-width="3.4" stroke-linecap="round"/>`},
+ {n:'Mehrzeit',t:'Drei Stufen, die oberste rot',svg:c=>`<rect x="2" y="2" width="44" height="44" rx="13" fill="#17181c" stroke="${c}" stroke-width="2"/><rect x="11" y="27" width="7" height="11" rx="2" fill="${c}" opacity=".55"/><rect x="20.5" y="20" width="7" height="18" rx="2" fill="${c}"/><rect x="30" y="11" width="7" height="27" rx="2" fill="#ff6a4d"/>`},
+ {n:'Drehsatz',t:'Filmrolle mit Zeiger',svg:c=>`<rect x="2" y="2" width="44" height="44" rx="13" fill="${c}"/><circle cx="24" cy="24" r="14" fill="none" stroke="#111" stroke-width="3.2"/><circle cx="24" cy="15.5" r="3" fill="#111"/><circle cx="16" cy="28" r="3" fill="#111"/><circle cx="32" cy="28" r="3" fill="#111"/><path d="M24 24l6-4" stroke="#111" stroke-width="3" stroke-linecap="round"/>`},
+ {n:'Crewzeit',t:'Ring in drei Stufen',svg:c=>`<rect x="2" y="2" width="44" height="44" rx="13" fill="#17181c"/><path d="M24 10a14 14 0 0 1 13.3 9.7" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".5"/><path d="M37.6 24.5A14 14 0 0 1 28 37.4" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/><path d="M23 38A14 14 0 0 1 12 15" fill="none" stroke="#ff6a4d" stroke-width="5" stroke-linecap="round"/><path d="M24 17v8h6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`}];
+const logo=(i,c)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${BRANDS[i].svg(c)}</svg>`;
+function renderBrand(){const b=BRANDS[U.brand]||BRANDS[0];$('brand').innerHTML=`${logo(U.brand,U.ac)}<span>${esc(b.n)}</span><small>Überstunden &amp; Zeiterfassung Film</small>`;document.title=b.n;
+ $('brands').innerHTML=BRANDS.map((x,i)=>`<button type="button" data-b="${i}" class="${i==U.brand?'on':''}">${logo(i,U.ac)}${esc(x.n)}<small>${esc(x.t)}</small></button>`).join('')}
+
+/* ===== Theme ===== */
+const SW=['#7fd1a8','#44939a','#5b8cff','#a78bfa','#f472b6','#ff6a4d','#f59e42','#e7c35c','#f2f2f0','#b8bcc4','#7a7f88','#4a4e55'];
+function applyTheme(){
+ const sys=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+ document.body.dataset.mode=U.mode==='auto'?sys:U.mode;
+ const r=document.documentElement.style;r.setProperty('--ac',U.ac);r.setProperty('--alpha',(U.glass/100).toFixed(2));r.setProperty('--blur',U.blur+'px');
+ r.setProperty('--t1',`color-mix(in srgb, ${U.ac} 45%, #8a8c93)`);r.setProperty('--t2',U.ac);
+ document.body.classList.toggle('dense',!!U.dense);
+ $('swatches').innerHTML=SW.map(c=>`<button type="button" data-c="${c}" style="background:${c}" class="${c===U.ac?'on':''}" aria-label="Farbe ${c}"></button>`).join('');
+ $('acCustom').value=U.ac;$('glass').value=U.glass;$('glassV').textContent=U.glass+' %';$('blur').value=U.blur;$('blurV').textContent=U.blur+' px';
+ document.querySelectorAll('#modeSel button').forEach(b=>b.classList.toggle('on',b.dataset.v===U.mode));
+ renderBrand();
+}
+new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ===== Layout ===== */
+const grid=$('grid');
+function applyLayout(){
+ const order=U.order.filter(id=>IDS.includes(id));IDS.forEach(id=>{if(!order.includes(id))order.push(id)});
+ $('tmrBtn').classList.toggle('on',!U.hidden.includes('timer'));
+ order.forEach(id=>{const w=$('w-'+id);w.dataset.sp=U.span[id]||PRESETS.std.span[id]||6;w.style.setProperty('--span',effSpan(+w.dataset.sp,id));w.hidden=U.hidden.includes(id);grid.appendChild(w)});
+ placeTimer();
+ document.querySelectorAll('.w').forEach(w=>{let c=w.querySelector('.wctl');if(!c){c=document.createElement('div');c.className='wctl';w.prepend(c)}
+  if(!w.querySelector('.rsz')){const h=document.createElement('div');h.className='rsz';h.title='Ziehen: Breite und Höhe · Doppelklick: Höhe automatisch';w.appendChild(h);const i=document.createElement('div');i.className='szi';w.appendChild(i)}
+  w.classList.toggle('fixh',!!(U.h&&U.h[w.dataset.w]));w.style.height=U.h&&U.h[w.dataset.w]?U.h[w.dataset.w]+'px':'';
+  const id=w.dataset.w,sp=U.span[id]||6;c.innerHTML=[[3,'¼'],[4,'⅓'],[6,'½'],[8,'⅔'],[12,'1']].map(([v,l])=>`<button type="button" data-sp="${v}" class="${v==sp?'on':''}" aria-label="Breite ${l}">${l}</button>`).join('')+`<button type="button" data-ha aria-label="Höhe automatisch" title="Höhe automatisch">↕</button><button type="button" data-hide aria-label="Ausblenden">✕</button>`});
+ requestAnimationFrame(pack);
+ $('hiddenList').innerHTML=U.hidden.length?'<span class="hint" style="font-size:13px;align-self:center">Ausgeblendet:</span>'+U.hidden.map(id=>`<button class="btn sm" type="button" data-show="${id}">+ ${esc(NAMES[id])}</button>`).join(''):'';
+ document.body.classList.toggle('dense',!!U.dense);
+}
+const NAMES={timer:'Zeiterfassung',input:'Eingaben',total:'Ergebnis',days:'Drehtage',reg:'Regulär',o1:'1. Überstunde',o2:'2. Überstunde',o3:'3. Überstunde',export:'Export',info:'Zusammensetzung'};
+function placeTimer(){const side=false,w=$('w-timer');document.body.classList.toggle('withside',side);
+ if(side){if(w.parentNode!==$('side'))$('side').appendChild(w)}else if(w.parentNode!==grid){const i=U.order.indexOf('timer'),nx=U.order.slice(i+1).map(id=>$('w-'+id)).find(x=>x&&x.parentNode===grid);grid.insertBefore(w,nx||null)}}
+function effSpan(sp,id){const W=innerWidth;if(W>1100&&U.layout!=='custom'&&U.hidden.includes('timer')){if(sp===8&&/^(total|input|days)$/.test(id))return 12;if(sp===2&&/^(reg|o1|o2|o3)$/.test(id))return 3;if(id==='export'&&sp===4)return 5;if(id==='info'&&sp===8)return 7}if(W<=700)return /^(reg|o1|o2|o3)$/.test(id)?6:12;if(W<=1100)return sp>=5?12:6;return sp}
+addEventListener('resize',()=>{document.querySelectorAll('#grid>.w').forEach(w=>w.style.setProperty('--span',effSpan(+w.dataset.sp,w.dataset.w)));placeTimer()});
+function preset(k){const p=PRESETS[k];U.layout=k;U.order=p.order.slice();U.span=Object.assign({},p.span);U.h={};U.dense=p.dense;U.hidden=U.hidden.includes('timer')?['timer']:[];applyLayout();saveU();toast('Layout „'+({std:'Standard',focus:'Ergebnis groß',compact:'Kompakt'})[k]+'“')}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-preset]');if(p)preset(p.dataset.preset);
+ const s=e.target.closest('[data-show]');if(s){U.hidden=U.hidden.filter(x=>x!==s.dataset.show);applyLayout();saveU()}});
+grid.addEventListener('click',e=>{const b=e.target.closest('.wctl button');if(!b)return;const id=b.closest('.w').dataset.w;
+ if(b.dataset.sp){U.span[id]=+b.dataset.sp;U.layout='custom'}else if('ha' in b.dataset){if(U.h)delete U.h[id]}else if('hide' in b.dataset){U.hidden.push(id);toast(NAMES[id]+' ausgeblendet – in den Einstellungen wieder einblenden')}
+ applyLayout();saveU()});
+const enterEdit=()=>{document.body.classList.add('edit');navigator.vibrate&&navigator.vibrate(12)};
+const gridOrder=()=>{const o=[...grid.children].map(w=>w.dataset.w);if(!o.includes('timer')){const i=U.order.indexOf('timer');o.splice(Math.max(0,i),0,'timer')}return o};
+const exitEdit=()=>{document.body.classList.remove('edit');U.order=gridOrder();saveU()};
+$('doneEdit').onclick=exitEdit;$('arrange').onclick=()=>{$('dlg').close();enterEdit()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('edit'))exitEdit()});
+let lp=null,drag=null,rs=null;
+function pack(){const gap=U.dense?10:16;grid.querySelectorAll(':scope>.w').forEach(w=>{if(w.hidden)return;w.style.gridRowEnd='span '+Math.max(1,Math.ceil((w.offsetHeight+gap)/4))})}
+const RO=new ResizeObserver(()=>requestAnimationFrame(pack));document.querySelectorAll('#grid>.w').forEach(w=>RO.observe(w));
+grid.addEventListener('dblclick',e=>{const h=e.target.closest('.rsz');if(!h)return;const id=h.closest('.w').dataset.w;if(U.h)delete U.h[id];applyLayout();saveU()});
+grid.addEventListener('pointerdown',e=>{const w=e.target.closest('.w');if(!w||e.button>0||w.parentNode!==grid)return;
+ if(document.body.classList.contains('edit')){if(e.target.closest('.wctl'))return;e.preventDefault();
+  if(e.target.closest('.rsz')){const R=w.getBoundingClientRect();rs={w,id:w.dataset.w,R};w.classList.add('rs');return}
+  drag={w};w.classList.add('lift');return}
+ if(e.target.closest('input,select,textarea,button,a,label'))return;
+ lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;getSelection().removeAllRanges();enterEdit();drag={w};w.classList.add('lift')},550)}});
+addEventListener('pointermove',e=>{
+ if(rs){const G=grid.getBoundingClientRect(),cg=U.dense?10:16,cw=(G.width+cg)/12;let sp=Math.round((e.clientX-rs.R.left+cg)/cw);sp=Math.max(2,Math.min(12,sp));const h=Math.max(110,Math.round(e.clientY-rs.R.top));
+  U.span[rs.id]=sp;U.h=U.h||{};U.h[rs.id]=h;rs.w.dataset.sp=sp;rs.w.style.setProperty('--span',innerWidth>1100?sp:effSpan(sp,rs.id));rs.w.style.height=h+'px';rs.w.classList.add('fixh');rs.w.querySelector('.szi').textContent=`${sp}/12 · ${h} px`;pack();return}
+ if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.t);lp=null}
+ if(!drag)return;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.w');
+ if(t&&t!==drag.w&&t.parentNode===grid){const ws=[...grid.children],a=ws.indexOf(drag.w),b=ws.indexOf(t);grid.insertBefore(drag.w,a<b?t.nextSibling:t)}});
+const endP=()=>{if(rs){rs.w.classList.remove('rs');U.layout='custom';rs=null;applyLayout();saveU();return}if(lp){clearTimeout(lp.t);lp=null}if(drag){drag.w.classList.remove('lift');drag=null;U.order=gridOrder();saveU()}};
+addEventListener('pointerup',endP);addEventListener('pointercancel',endP);
+grid.addEventListener('contextmenu',e=>{if(document.body.classList.contains('edit')||lp)e.preventDefault()});
+
+/* ===== Rechnen ===== */
+const num=v=>{v=String(v??'').trim().replace(',','.');if(!v)return NaN;if(v.includes(':')){const[h,m]=v.split(':');return(+h||0)+(+m||0)/60}return Number(v)};
+const RANGE=/(\d{1,2})[:.](\d{2})\s*(?:-|–|—|bis)\s*(\d{1,2})[:.](\d{2})/i;
+function hrsOf(v){const m=String(v??'').match(RANGE);if(m){let a=+m[1]+m[2]/60,b=+m[3]+m[4]/60;if(b<=a)b+=24;return b-a}return num(v)}
+const fH=h=>(Math.round(h*100)/100).toLocaleString('de-DE',{maximumFractionDigits:2})+' Std.';
+const money=v=>new Intl.NumberFormat('de-DE',{style:'currency',currency:S.cur}).format(v);
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const wd=iso=>new Date(iso+'T12:00:00').toLocaleDateString('de-DE',{weekday:'long'});
+const fD=iso=>new Date(iso+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+
+/* Kernformel – 1:1 in Valo übernehmbar */
+function calcDay(netHours,cfg,dayPct=0){
+ const N=cfg.normalHours,A2=cfg.tier2From,A3=cfg.tier3From,h=Math.max(0,netHours),r=cfg.hourlyRate;
+ const reg=Math.min(h,N),o1=Math.min(Math.max(h-N,0),A2-N),o2=Math.min(Math.max(h-A2,0),A3-A2),o3=Math.max(h-A3,0);
+ const amount={reg:reg*r,o1:o1*r*(1+cfg.tier1Pct/100),o2:o2*r*(1+cfg.tier2Pct/100),o3:o3*r*(1+cfg.tier3Pct/100),day:0};
+ // Tagesgage als Minimum: der reguläre Teil ist nie kleiner als die vereinbarte Tagesgage
+ if(cfg.dayRate&&cfg.minDay&&h>0)amount.reg=Math.max(amount.reg,cfg.dayRate);
+ const base=amount.reg+amount.o1+amount.o2+amount.o3;
+ amount.day=base*(dayPct||0)/100; // Samstag/Sonntag/Feiertag auf den ganzen Tag
+ return{hours:{reg,o1,o2,o3},amount,total:base+amount.day};
+}
+const nDays=()=>Math.max(1,Math.min(60,parseInt(S.days)||1));
+function syncRows(){const n=nDays();while(S.rows.length<n)S.rows.push({date:'',hrs:'',pause:'',kind:''});S.rows.length=n}
+const KINDS={wd:'Werktag',sat:'Samstag',sun:'Sonntag',hol:'Feiertag'};
+const kindOf=(k,date)=>k||({6:'sat',0:'sun'})[new Date(date+'T12:00:00').getDay()]||'wd';
+const dateOf=i=>i===0?S.start:(S.rows[i].date||addDays(S.start,i));
+let R=null;
+function compute(){
+ const bad=[],g=k=>num(S[k]);
+ const rateIn=g('rate'),N=g('norm'),DV=g('div'),A2=g('a2'),A3=g('a3'),p1=g('p1'),p2=g('p2'),p3=g('p3'),n=parseInt(S.days),dh=hrsOf(S.hrs),dp=g('pause');
+ if(!(rateIn>0))bad.push('rate');if(S.mode==='d'&&!(DV>0))bad.push('div');if(!(N>0&&N<=24))bad.push('norm');if(!(A2>=N))bad.push('a2');if(!(A3>=A2))bad.push('a3');
+ [['p1',p1],['p2',p2],['p3',p3]].forEach(([k,v])=>{if(!(v>=0))bad.push(k)});
+ if(!(n>=1&&n<=60))bad.push('days');if(!(dh>0&&dh<=24))bad.push('hrs');if(!(dp>=0))bad.push('pause');
+ ['rate','norm','div','a2','a3','p1','p2','p3','days','hrs','pause'].forEach(k=>$(k).classList.toggle('bad',bad.includes(k)));
+ if(bad.length)return{ok:false};
+ const cfg={normalHours:N,tier2From:A2,tier3From:A3,tier1Pct:p1,tier2Pct:p2,tier3Pct:p3,hourlyRate:S.mode==='d'?rateIn/DV:rateIn,dayRate:S.mode==='d'?rateIn:0,minDay:!!S.minDay};
+ const KP={sat:num(S.sat)||0,sun:num(S.sun)||0,hol:num(S.hol)||0};
+ syncRows();
+ const days=S.rows.map((r,i)=>{const hs=r.hrs!==''?hrsOf(r.hrs):dh,pa=r.pause!==''?num(r.pause):dp,ok=hs>=0&&hs<=24&&pa>=0&&pa/60<=hs;
+  const net=ok?hs-pa/60:0,date=dateOf(i),kind=kindOf(r.kind,date),pct=kind==='wd'?0:KP[kind];return Object.assign({day:i+1,date,kind,dayPct:pct,hoursOnSet:hs,pauseMin:pa,netHours:net,okRow:ok,range:(String(r.hrs||S.hrs).match(RANGE)||[''])[0]},calcDay(net,cfg,pct))});
+ if(days.some(d=>!d.okRow))return{ok:false,days,cfg};
+ const T={hours:{reg:0,o1:0,o2:0,o3:0,net:0},amount:{reg:0,o1:0,o2:0,o3:0,day:0},total:0};
+ days.forEach(d=>{T.amount.day+=d.amount.day;for(const k of['reg','o1','o2','o3']){T.hours[k]+=d.hours[k];T.amount[k]+=d.amount[k]}T.hours.net+=d.netHours;T.total+=d.total});
+ return{ok:true,cfg,days,T,rateIn};
+}
+
+/* ===== Drehtag-Kacheln ===== */
+function renderDays(){
+ syncRows();
+ $('dayList').innerHTML=S.rows.map((r,i)=>`<div class="day" data-i="${i}">
+  <div class="dtop"><b>Tag ${i+1}</b><span data-wd></span></div>
+  <input type="date" data-k="date" value="${esc(dateOf(i))}" aria-label="Datum Tag ${i+1}">
+  <div class="dg"><div><label>Std. am Set</label><input data-k="hrs" inputmode="decimal" value="${esc(r.hrs)}" placeholder="${esc(S.hrs)}" aria-label="Stunden Tag ${i+1}"></div>
+   <div><label>Pause Min.</label><input data-k="pause" inputmode="numeric" value="${esc(r.pause)}" placeholder="${esc(S.pause)}" aria-label="Pause Tag ${i+1}"></div></div>
+  <select data-k="kind" aria-label="Tagesart Tag ${i+1}"><option value="">Tagesart: automatisch</option>${Object.entries(KINDS).map(([k,l])=>`<option value="${k}"${r.kind===k?' selected':''}>${l}</option>`).join('')}</select>
+  <div class="dres"><span data-net></span><b data-amt></b></div><div class="mbar" data-bar></div></div>`).join('');
+}
+$('dayList').addEventListener('input',e=>{const x=e.target,k=x.dataset.k;if(!k)return;const i=+x.closest('.day').dataset.i;
+ if(k==='date'){if(i===0){S.start=x.value||todayISO();document.querySelectorAll('.day input[data-k=date]').forEach((el,j)=>{if(j>0&&!S.rows[j].date)el.value=addDays(S.start,j)})}else S.rows[i].date=x.value}
+ else S.rows[i][k]=x.value;render();saveS()});
+
+const COLS={reg:'var(--ink)',o1:'var(--t1)',o2:'var(--t2)',o3:'var(--o3)'};
+function render(){
+ const res=compute();R=res.ok?res:null;
+ if(res.days)res.days.forEach((d,i)=>{const el=$('dayList').children[i];if(!el)return;
+  el.querySelector('[data-wd]').textContent=wd(d.date)+(d.dayPct?` · +${d.dayPct} %`:'');
+  const ot=d.hours.o1+d.hours.o2+d.hours.o3;
+  el.querySelector('[data-net]').textContent=d.okRow?`${fH(d.netHours)} netto${ot>0?' · '+fH(ot)+' Ü':''}`:'Eingabe prüfen';
+  el.querySelector('[data-amt]').textContent=d.okRow?money(d.total):'–';
+  el.querySelectorAll('input[data-k=hrs],input[data-k=pause]').forEach(x=>x.classList.toggle('bad',!d.okRow));
+  el.querySelector('[data-bar]').innerHTML=d.okRow?['reg','o1','o2','o3'].map(k=>`<i style="width:${d.netHours?d.hours[k]/Math.max(d.netHours,res.cfg.tier3From+1)*100:0}%;background:${COLS[k]}"></i>`).join(''):''});
+ ['xPdf','xCsv','xJson','xCopy','xInfo'].forEach(id=>$(id).disabled=!res.ok);
+ $('expHint').textContent=res.ok?'Alles ausgefüllt – wähle ein Format.':'Export wird frei, sobald alle Angaben stimmen (rot markierte Felder prüfen).';
+ if(!res.ok){$('total').textContent='–';$('sub').textContent='Bitte Eingaben prüfen.';$('bar').innerHTML='';$('note').textContent='';$('dsum').textContent='';
+  ['reg','o1','o2','o3'].forEach(k=>{const w=$('w-'+k);w.querySelector('[data-h]').textContent='–';w.querySelector('[data-e]').textContent='';w.querySelector('[data-x]').textContent=''});return}
+ const{T,cfg,days}=res,n=days.length;
+ $('totLab').textContent=S.proj?`Geschätztes Honorar · ${S.proj}`:'Geschätztes Honorar';
+ $('total').textContent=money(T.total);
+ $('sub').textContent=`${money(T.total/n)} Ø pro Drehtag · Stundensatz ${money(cfg.hourlyRate)}`;
+ $('bar').innerHTML=['reg','o1','o2','o3'].map(k=>`<i style="width:${T.total?T.amount[k]/T.total*100:0}%;background:${COLS[k]}"></i>`).join('')+`<i style="width:${T.total?T.amount.day/T.total*100:0}%;background:#c9a8ff"></i>`;
+ $('note').textContent=`${n} ${n>1?'Drehtage':'Drehtag'} · ${fD(days[0].date)}${n>1?' – '+fD(days[n-1].date):''} · ${fH(T.hours.net)} netto nach Pausen`;
+ const ex={reg:`bis ${fH(cfg.normalHours)} · Satz ${money(cfg.hourlyRate)}`,o1:`${fH(cfg.normalHours)}–${fH(cfg.tier2From)} · +${S.p1} %`,o2:`${fH(cfg.tier2From)}–${fH(cfg.tier3From)} · +${S.p2} %`,o3:`ab ${fH(cfg.tier3From)} · +${S.p3} %`};
+ ['reg','o1','o2','o3'].forEach(k=>{const w=$('w-'+k);w.querySelector('[data-h]').textContent=fH(T.hours[k]);w.querySelector('[data-e]').textContent=money(T.amount[k]);w.querySelector('[data-x]').textContent=ex[k]});
+ $('dsum').innerHTML=`<span>Summe ${esc(fH(T.hours.net))} netto</span>${T.amount.day?`<span>Tageszuschläge ${esc(money(T.amount.day))}</span>`:''}<span>${esc(fH(T.hours.o1+T.hours.o2+T.hours.o3))} Überstunden</span><span>${esc(money(T.total))}</span>`;
+ $('mdlDesc').textContent=(MODELS[S.model]||MODELS.custom).d;
+ const rr=[['Regulär',`bis ${fH(cfg.normalHours)}${cfg.minDay&&cfg.dayRate?' · mind. Tagesgage':''}`,money(cfg.hourlyRate)],['1. Überstunde',`ab ${fH(cfg.normalHours)} · +${S.p1} %`,money(cfg.hourlyRate*(1+cfg.tier1Pct/100))],['2. Überstunde',`ab ${fH(cfg.tier2From)} · +${S.p2} %`,money(cfg.hourlyRate*(1+cfg.tier2Pct/100))],['3. Überstunde',`ab ${fH(cfg.tier3From)} · +${S.p3} %`,money(cfg.hourlyRate*(1+cfg.tier3Pct/100))]];
+ rr.push(['Samstag / Sonntag / Feiertag',`+${S.sat} / +${S.sun} / +${S.hol} %`,'auf den Tag']);
+ $('rules').innerHTML=rr.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${esc(r[2])}${r[2].includes('€')?' / Std.':''}</td></tr>`).join('');
+}
+
+/* ===== Eingaben binden ===== */
+const FIELDS=['proj','cur','rate','days','hrs','norm','div','pause','a2','a3','p1','p2','p3','sat','sun','hol'];
+const MODEL_KEYS=['norm','div','a2','a3','p1','p2','p3'];
+['model','model2'].forEach(id=>$(id).innerHTML=Object.entries(MODELS).map(([k,m])=>`<option value="${k}">${esc(m.n)}</option>`).join(''));
+function fillFields(){FIELDS.forEach(k=>$(k).value=S[k]);$('a1').value=S.norm;$('model').value=$('model2').value=S.model;$('minDay').checked=!!S.minDay;
+ document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));$('rateL').textContent=S.mode==='d'?'Tagesgage':'Stundensatz'}
+FIELDS.forEach(k=>$(k).addEventListener('input',()=>{S[k]=$(k).value;if(k==='norm')$('a1').value=S.norm;if(MODEL_KEYS.includes(k)&&S.model!=='custom'){S.model='custom';$('model').value=$('model2').value='custom'}if(['days','hrs','pause'].includes(k))renderDays();render();saveS()}));
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;fillFields();render();saveS()});
+function setModel(k){S.model=k;const m=MODELS[k];if(m&&m.v)Object.assign(S,m.v);fillFields();renderDays();render();saveS();if(m&&m.v)toast('Modell: '+m.n)}
+['model','model2'].forEach(id=>$(id).addEventListener('change',e=>setModel(e.target.value)));
+$('minDay').addEventListener('change',e=>{S.minDay=e.target.checked;render();saveS()});
+$('resetCalc').onclick=()=>{const k=S.model==='custom'?'ffs25':S.model;Object.assign(S,{sat:'25',sun:'75',hol:'100'});setModel(k)};
+
+/* ===== Import / Drag & Drop ===== */
+function parseImport(text){
+ text=String(text||'').replace(/^﻿/,'').trim();if(!text)return[];
+ try{const j=JSON.parse(text);const arr=Array.isArray(j)?j:(j.days||[]);if(arr.length&&typeof arr[0]==='object')return arr.map(d=>({date:d.date||'',hrs:d.range||(d.from&&d.to?d.from+'-'+d.to:String(d.hoursOnSet??d.hours??'')),pause:d.pauseMin??d.pause??''}))}catch(e){}
+ const by=new Map(),order=[];let k=0;
+ text.split(/\r?\n/).forEach(line=>{
+  let date='';let m=line.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)date=m[0];
+  else if(m=line.match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/)){const y=m[3].length===2?'20'+m[3]:m[3];date=`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}
+  let rest=m?line.replace(m[0],' '):line;
+  const pm=rest.match(/pause\D{0,3}(\d+)/i);const pause=pm?+pm[1]:null;if(pm)rest=rest.replace(pm[0],' ');
+  const times=[...rest.matchAll(/(?<![\d.,])(\d{1,2}):(\d{2})(?![\d])/g)].map(t=>+t[1]+t[2]/60);
+  let s=null,e=null,h=null;
+  if(times.length>=2){s=times[0];e=times[1];if(e<=s)e+=24}
+  else{const nm=rest.match(/(?<![\d:])(\d{1,2}(?:[.,]\d{1,2})?)(?![\d:])/);if(nm)h=+nm[1].replace(',','.')}
+  if(s===null&&h===null)return;
+  const key=date||('#'+(k++));
+  if(!by.has(key)){by.set(key,{date,s:null,e:null,work:0,pause:0,h:null});order.push(key)}
+  const g=by.get(key);
+  if(s!==null){g.s=g.s===null?s:Math.min(g.s,s);g.e=g.e===null?e:Math.max(g.e,e);g.work+=e-s}else g.h=(g.h||0)+h;
+  if(pause!==null)g.pause+=pause});
+ const out=order.map(key=>{const g=by.get(key);const p2=v=>{const t=Math.round(v*60)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+  if(g.s!==null){const gap=Math.max(0,Math.round((g.e-g.s-g.work)*60));return{date:g.date,hrs:`${p2(g.s)}-${p2(g.e)}`,pause:g.pause||gap?String(g.pause+gap):''}}
+  return{date:g.date,hrs:String(g.h).replace('.',','),pause:g.pause?String(g.pause):''}});
+ if(out.every(d=>d.date))out.sort((a,b)=>a.date.localeCompare(b.date));
+ return out;
+}
+function applyAll(list){
+ if(!list.length){toast('Keine Stunden erkannt – Format prüfen');return}
+ S.days=String(Math.min(60,list.length));S.rows=list.slice(0,60).map((d,i)=>({date:i>0?d.date:'',hrs:d.hrs,pause:d.pause}));
+ if(list[0].date)S.start=list[0].date;fillFields();renderDays();render();saveS();toast(`${list.length} ${list.length>1?'Drehtage':'Drehtag'} übernommen`)}
+function applyOne(i,d){if(!d){toast('Keine Stunden erkannt');return}const r=S.rows[i];r.hrs=d.hrs;r.pause=d.pause;
+ if(d.date){if(i===0)S.start=d.date;else r.date=d.date}renderDays();render();saveS();toast(`Tag ${i+1} übernommen`)}
+const dropData=async dt=>{if(dt.files&&dt.files.length)return await dt.files[0].text();return dt.getData('text/plain')||''};
+let dragDepth=0;
+document.addEventListener('dragover',e=>{if(!e.dataTransfer)return;e.preventDefault();e.dataTransfer.dropEffect='copy';
+ document.querySelectorAll('.day.drop').forEach(x=>x.classList.remove('drop'));const day=e.target.closest&&e.target.closest('.day');
+ if(day)day.classList.add('drop');$('w-days').classList.toggle('drop',!day)});
+const clearDrop=()=>{document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'))};
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)clearDrop()});
+document.addEventListener('drop',async e=>{e.preventDefault();clearDrop();const day=e.target.closest&&e.target.closest('.day');const txt=await dropData(e.dataTransfer);const list=parseImport(txt);
+ if(day&&list.length===1)applyOne(+day.dataset.i,list[0]);else applyAll(list)});
+$('pasteBtn').onclick=()=>{$('pasteTx').value='';$('pdlg').showModal();$('pasteTx').focus()};
+$('pasteOk').onclick=()=>{$('pdlg').close();applyAll(parseImport($('pasteTx').value))};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('fileIn').onchange=async e=>{const f=e.target.files[0];if(f)applyAll(parseImport(await f.text()));e.target.value=''};
+
+/* ===== Export ===== */
+let DL=null,DESK=null;
+const status=t=>$('status').textContent=t;
+async function saveFile(filename,data,type){
+ const blob=data instanceof Blob?data:new Blob([data],{type});
+ if(DL){try{await DL.save({filename,data:blob});status(filename+' gespeichert.')}catch(e){status('Download abgebrochen oder nicht erlaubt.')}return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);status(filename+' erstellt.')}catch(e){status('Download hier nicht möglich – nutze „Kopieren“.')}
+}
+const safe=s=>(s||'Projekt').replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,40);
+const fname=ext=>`Ueberstunden_${safe(S.proj)}_${R.days[0].date}.${ext}`;
+const r2=v=>Math.round(v*100)/100,rh=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,r2(v)]));
+function valoJSON(){return{schema:'valo.overtime.v1',app:BRANDS[U.brand].n,version:VERSION,created:new Date().toISOString(),project:S.proj,currency:S.cur,
+ basis:{mode:S.mode==='d'?'dayRate':'hourlyRate',input:R.rateIn,hourlyRate:r2(R.cfg.hourlyRate)},
+ settings:{model:S.model,modelName:(MODELS[S.model]||MODELS.custom).n,divisor:num(S.div),dayRateIsMinimum:!!S.minDay,dayPct:{sat:num(S.sat),sun:num(S.sun),hol:num(S.hol)},normalHours:R.cfg.normalHours,tier2From:R.cfg.tier2From,tier3From:R.cfg.tier3From,tier1Pct:R.cfg.tier1Pct,tier2Pct:R.cfg.tier2Pct,tier3Pct:R.cfg.tier3Pct},
+ days:R.days.map(d=>({day:d.day,date:d.date,kind:d.kind,dayPct:d.dayPct,range:d.range,hoursOnSet:r2(d.hoursOnSet),pauseMin:d.pauseMin,netHours:r2(d.netHours),hours:rh(d.hours),amount:rh(d.amount),total:r2(d.total)})),
+ totals:{hours:rh(R.T.hours),amount:rh(R.T.amount),total:r2(R.T.total)}}}
+const dn=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
+function csv(){
+ const L=[['Projekt',S.proj],['Währung',S.cur],['Stundensatz',dn(R.cfg.hourlyRate)],['Normalarbeitszeit',dn(R.cfg.normalHours)],['Modell',(MODELS[S.model]||MODELS.custom).n],['Zuschläge %',`1.: ${S.p1} / 2. ab ${S.a2} Std.: ${S.p2} / 3. ab ${S.a3} Std.: ${S.p3} / Sa ${S.sat} / So ${S.sun} / Feiertag ${S.hol}`],[],
+  ['Tag','Datum','Zeit','Std. am Set','Pause Min.','Netto Std.','Regulär Std.','1. Ü Std.','2. Ü Std.','3. Ü Std.','Regulär','1. Ü','2. Ü','3. Ü','Tagesart','Tageszuschlag','Tagessumme']];
+ R.days.forEach(d=>L.push([d.day,d.date,d.range,dn(d.hoursOnSet),d.pauseMin,dn(d.netHours),dn(d.hours.reg),dn(d.hours.o1),dn(d.hours.o2),dn(d.hours.o3),dn(d.amount.reg),dn(d.amount.o1),dn(d.amount.o2),dn(d.amount.o3),KINDS[d.kind],dn(d.amount.day),dn(d.total)]));
+ const t=R.T;L.push(['Summe','','','','',dn(t.hours.net),dn(t.hours.reg),dn(t.hours.o1),dn(t.hours.o2),dn(t.hours.o3),dn(t.amount.reg),dn(t.amount.o1),dn(t.amount.o2),dn(t.amount.o3),'',dn(t.amount.day),dn(t.total)]);
+ return'﻿'+L.map(r=>r.map(c=>{c=String(c);return/[;"\n]/.test(c)?`"${c.replace(/"/g,'""')}"`:c}).join(';')).join('\r\n')}
+const hex2rgb=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+function pdfBase(title){
+ const J=window.jspdf&&window.jspdf.jsPDF;if(!J){status('PDF-Bibliothek nicht geladen – bitte CSV nutzen.');return null}
+ const doc=new J({unit:'mm',format:'a4'});const[r,g,b]=hex2rgb(U.ac);
+ if(U.brand===0){doc.setFillColor(167,139,250);doc.roundedRect(16,12,9,9,2.2,2.2,'F');doc.setDrawColor(31,20,64);doc.setLineWidth(0.7);doc.circle(20.5,16.5,2.5,'S');doc.setFillColor(31,20,64);doc.circle(20.5,16.5,0.7,'F')}else{doc.setFillColor(r,g,b);doc.roundedRect(16,12,9,9,2.2,2.2,'F');doc.setFillColor(20,20,22);doc.circle(20.5,16.5,2.6,'F')}
+ doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(20);doc.text(BRANDS[U.brand].n,28,18);
+ doc.setFontSize(18);doc.text(title,16,32);doc.setFont('helvetica','normal');doc.setFontSize(10);return doc}
+function pdf(){
+ const doc=pdfBase('Überstundenabrechnung');if(!doc)return null;const W=210,M=16;let y=40;
+ const meta=[S.proj&&`Projekt: ${S.proj}`,`Zeitraum: ${fD(R.days[0].date)} – ${fD(R.days.at(-1).date)} (${R.days.length} Drehtag${R.days.length>1?'e':''})`,
+  `Modell: ${(MODELS[S.model]||MODELS.custom).n}`,`Stundensatz: ${money(R.cfg.hourlyRate)}${S.mode==='d'?` (Tagesgage ${money(R.rateIn)} ÷ ${S.div})`:''} · Normalarbeitszeit ${fH(R.cfg.normalHours)}${S.minDay&&S.mode==='d'?' · Tagesgage als Minimum':''}`,
+  `Zuschläge: 1. Überstunde +${S.p1} % · 2. ab ${S.a2} Std. +${S.p2} % · 3. ab ${S.a3} Std. +${S.p3} % · Sa +${S.sat} % · So +${S.sun} % · Feiertag +${S.hol} %`].filter(Boolean);
+ meta.forEach(t=>{doc.text(t,M,y);y+=5});y+=4;
+ const cols=[['Tag',M],['Datum',M+10],['Zeit',M+40],['Pause',M+66],['Netto',M+82],['Regulär',M+98],['1. Ü',M+116],['2. Ü',M+132],['3. Ü',M+148],['Betrag',W-M]];
+ const head=()=>{doc.setFont('helvetica','bold');doc.setFillColor(236,236,236);doc.rect(M-2,y-4.5,W-2*M+4,7,'F');cols.forEach(([t,x],i)=>doc.text(t,x,y,i===9?{align:'right'}:{}));doc.setFont('helvetica','normal');y+=7};
+ head();
+ R.days.forEach(d=>{if(y>270){doc.addPage();y=20;head()}
+  const v=[String(d.day),new Date(d.date+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit'})+(d.dayPct?' +'+d.dayPct+'%':''),d.range||dn(d.hoursOnSet)+' h',`${d.pauseMin} Min.`,dn(d.netHours),dn(d.hours.reg),dn(d.hours.o1),dn(d.hours.o2),dn(d.hours.o3),money(d.total)];
+  v.forEach((t,i)=>doc.text(t,cols[i][1],y,i===9?{align:'right'}:{}));doc.setDrawColor(222);doc.line(M-2,y+2,W-M+2,y+2);y+=6.5});
+ y+=4;if(y>235){doc.addPage();y=20}
+ doc.setFont('helvetica','bold');doc.text('Zusammenfassung',M,y);y+=6;doc.setFont('helvetica','normal');
+ const t=R.T;[['Regulär',t.hours.reg,t.amount.reg],[`1. Überstunde (+${S.p1} %)`,t.hours.o1,t.amount.o1],[`2. Überstunde (+${S.p2} %)`,t.hours.o2,t.amount.o2],[`3. Überstunde (+${S.p3} %)`,t.hours.o3,t.amount.o3]]
+  .forEach(([l,hh,a])=>{doc.text(l,M,y);doc.text(fH(hh),M+110,y,{align:'right'});doc.text(money(a),W-M,y,{align:'right'});y+=5.5});
+ if(t.amount.day){doc.text('Tageszuschläge (Sa/So/Feiertag)',M,y);doc.text(money(t.amount.day),W-M,y,{align:'right'});y+=5.5}
+ doc.setDrawColor(20);doc.line(M,y-1,W-M,y-1);y+=5;doc.setFont('helvetica','bold');doc.setFontSize(13);
+ doc.text('Gesamt (netto, zzgl. ggf. USt.)',M,y);doc.text(money(t.total),W-M,y,{align:'right'});
+ doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120);
+ doc.text('Keine Rechts- oder Steuerberatung. Nacht-, Sonn- und Feiertagszuschläge, Spesen und Kit-Miete nicht enthalten.',M,287);
+ return doc.output('blob')}
+function infoPdf(){
+ const doc=pdfBase('So berechnen sich Überstunden');if(!doc)return null;const W=210,M=16,TW=W-2*M;let y=40;const c=R.cfg;
+ const para=(t,sz=10.5)=>{doc.setFontSize(sz);const L=doc.splitTextToSize(t,TW);if(y+L.length*5>280){doc.addPage();y=20}doc.text(L,M,y);y+=L.length*5+3};
+ const h2=t=>{y+=2;if(y>265){doc.addPage();y=20}doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(t,M,y);y+=6;doc.setFont('helvetica','normal')};
+ if(S.proj)para(`Projekt: ${S.proj}`);
+ para('Dieses Blatt erklärt, wie die Gage bei langen Drehtagen berechnet wird. Es dient als gemeinsame Grundlage, damit beide Seiten vorab wissen, wie Mehrarbeit abgerechnet wird.');
+ h2('1. Der Stundensatz');
+ para(`Berechnungsmodell: ${(MODELS[S.model]||MODELS.custom).n}.`);
+ para(S.mode==='d'?`Vereinbart ist eine Tagesgage von ${money(R.rateIn)} für ${fH(c.normalHours)}. Daraus ergibt sich ein Stundensatz von ${money(c.hourlyRate)} (Tagesgage geteilt durch ${S.div}).${S.minDay?' Die Tagesgage wird auch bei kürzeren Tagen voll bezahlt.':''}`:`Vereinbart ist ein Stundensatz von ${money(c.hourlyRate)}. Die Normalarbeitszeit beträgt ${fH(c.normalHours)} pro Drehtag.`);
+ h2('2. Welche Zeit zählt');
+ para('Gezählt wird die Zeit am Set von Arbeitsbeginn bis Arbeitsende. Die Pause ist unbezahlt und wird abgezogen. Beispiel: 07:00 bis 20:00 Uhr mit 60 Minuten Pause ergibt 12 bezahlte Stunden.');
+ h2('3. Zuschläge für Überstunden');
+ [[`Bis ${fH(c.normalHours)}`,'normaler Satz',money(c.hourlyRate)],[`1. Überstunde (ab ${fH(c.normalHours)})`,`+${S.p1} %`,money(c.hourlyRate*(1+c.tier1Pct/100))],[`2. Überstunde (ab ${fH(c.tier2From)})`,`+${S.p2} %`,money(c.hourlyRate*(1+c.tier2Pct/100))],[`3. Überstunde (ab ${fH(c.tier3From)})`,`+${S.p3} %`,money(c.hourlyRate*(1+c.tier3Pct/100))]]
+  .forEach(([a,b,m])=>{doc.setFontSize(10.5);doc.text(a,M,y);doc.text(b,M+95,y);doc.text(m+' / Std.',W-M,y,{align:'right'});doc.setDrawColor(225);doc.line(M,y+2,W-M,y+2);y+=7});
+ const ex=calcDay(12,c),ex2=calcDay(c.normalHours,c);
+ y+=2;para(`Samstag +${S.sat} %, Sonntag +${S.sun} %, Feiertag +${S.hol} % – jeweils auf den ganzen Drehtag.`);
+ h2('4. Beispiel');
+ para(`Ein Drehtag mit 12 bezahlten Stunden kostet ${money(ex.total)} statt ${money(ex2.total)} für einen Tag mit ${fH(c.normalHours)}. Die Überstunden machen davon ${money(ex.total-ex.amount.reg)} aus.`);
+ h2('5. Nicht enthalten');
+ para('Nachtzuschläge (Tarif: +25 % zwischen 22 und 6 Uhr), Reise- und Wartezeiten, Spesen, Technik- oder Kit-Miete sowie Umsatzsteuer werden gesondert vereinbart bzw. ausgewiesen.');
+ h2('Quellen');
+ para('• TV FFS in der Fassung vom 12.10.2024 (gültig ab Mai 2025): Gagen auf Basis 5 × 10 Stunden, 11. Stunde +25 %, 12. Stunde +50 %, höchstens 12 Stunden pro Tag; Nacht +25 %, Samstag +25 %, Sonntag +75 %, Feiertag +100 % – Übersichten bei focal.ch, dgb.de und lausen.com',9.5);
+ para('• Berufsvereinigung Filmton (bvft): Gagenempfehlung Dreh und Postproduktion 2026 – Überstunden ab der 10. Arbeitsstunde nach Tarif, Zuschläge auch bei Rechnungsgagen. Ältere Regel (TV FFS 2018): 1/10 der Tagesgage, 11./12. Std. +25 %, 13. Std. +60 %, danach +100 %. bvft.de',9.5);
+ para('• Freie Praxis (9-Stunden-Tag): verbreitete Vereinbarung bei freien Kamera- und Tonleuten, kein Tarifvertrag – gilt nur, wenn so vereinbart.',9.5);
+ para('Für Selbstständige auf Rechnung sind diese Werte eine Empfehlung; maßgeblich ist die jeweilige Vereinbarung. Dieses Blatt ist keine Rechtsberatung.',9);
+ if(y>245){doc.addPage();y=20}y+=12;doc.setDrawColor(60);doc.line(M,y,M+75,y);doc.line(W-M-75,y,W-M,y);doc.setFontSize(9);doc.text('Datum, Unterschrift Auftraggeber',M,y+5);doc.text('Datum, Unterschrift Auftragnehmer',W-M-75,y+5);
+ return doc.output('blob')}
+$('xPdf').onclick=()=>{if(!R)return;const b=pdf();if(b)saveFile(fname('pdf'),b,'application/pdf')};
+$('xInfo').onclick=()=>{if(!R)return;const b=infoPdf();if(b)saveFile(`Kunden-Info_Ueberstunden_${safe(S.proj)}.pdf`,b,'application/pdf')};
+$('xCsv').onclick=()=>R&&saveFile(fname('csv'),csv(),'text/csv;charset=utf-8');
+$('xJson').onclick=()=>R&&saveFile(fname('json'),JSON.stringify(valoJSON(),null,2),'application/json');
+$('xCopy').onclick=async()=>{if(!R)return;try{await navigator.clipboard.writeText(JSON.stringify(valoJSON(),null,2));status('Valo-JSON kopiert.')}catch(e){status('Kopieren nicht erlaubt – nutze „JSON für Valo“.')}};
+
+/* ===== Einstellungen ===== */
+$('gear').onclick=()=>{$('uValo').value=U.valo;$('uW').value=U.w||'';$('uC').value=U.c||'';$('dlg').showModal()};
+$('dlgX').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('dlg').close()});
+$('swatches').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;U.ac=b.dataset.c;applyTheme();saveU();setIcon()});
+$('acCustom').addEventListener('input',e=>{U.ac=e.target.value;applyTheme();saveU()});
+$('acCustom').addEventListener('change',setIcon);
+$('glass').addEventListener('input',e=>{U.glass=+e.target.value;applyTheme();saveU()});
+$('blur').addEventListener('input',e=>{U.blur=+e.target.value;applyTheme();saveU()});
+$('modeSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;U.mode=b.dataset.v;applyTheme();saveU()});
+$('brands').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;U.brand=+b.dataset.b;renderBrand();saveU();setIcon()});
+const okUrl=u=>/^https:\/\//.test(u||'');
+function setLinks(){$('lnkValo').href=okUrl(U.valo)?U.valo:VALO_URL}
+['uValo'].forEach(id=>$(id).addEventListener('change',()=>{U.valo=$(id).value.trim();setLinks();saveU();setMenu()}));
+$('showLog').onclick=()=>{$('log').hidden=!$('log').hidden};
+$('log').innerHTML=CHANGELOG.map(l=>`<div style="margin-bottom:6px">${esc(l)}</div>`).join('');
+
+let TO=null;
+function toast(msg,btn,fn){$('tmsg').textContent=msg;const b=$('tbtn');b.hidden=!btn;if(btn){b.textContent=btn;b.onclick=()=>{fn();$('toast').classList.remove('on')}}$('toast').classList.add('on');clearTimeout(TO);TO=setTimeout(()=>$('toast').classList.remove('on'),btn?8000:3200)}
+
+/* ===== Programm: Installation, Icon, Menü, Updates ===== */
+function setIcon(){if(!DESK||!DESK.app)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.drawImage(img,0,0,256,256);DESK.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{})};
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="256" height="256">${BRANDS[U.brand].svg(U.ac)}</svg>`)}
+function setMenu(){if(!DESK||!DESK.Menu)return;DESK.Menu.setApplicationMenu([{role:'editMenu'},
+ {label:'Programme',submenu:[{label:'Zeiterfassung ein/aus',click:()=>$('tmrBtn').click()},{label:'Valo öffnen',href:okUrl(U.valo)?U.valo:VALO_URL}]},
+ {label:'Ansicht',submenu:[{label:'Standard',click:()=>preset('std')},{label:'Ergebnis groß',click:()=>preset('focus')},{label:'Kompakt',click:()=>preset('compact')},{type:'separator'},{label:'Kacheln anordnen',click:enterEdit},{label:'Einstellungen',accelerator:'CmdOrCtrl+,',click:()=>$('gear').click()}]},
+ {label:'Export',submenu:[{label:'PDF',accelerator:'CmdOrCtrl+P',click:()=>$('xPdf').click()},{label:'CSV',click:()=>$('xCsv').click()},{label:'JSON für Valo',click:()=>$('xJson').click()},{label:'Kunden-Info (PDF)',click:()=>$('xInfo').click()}]}]).catch(()=>{})}
+async function appSetup(){
+ let st='unavailable';
+ try{if(window.claude&&claude.use){DL=await claude.use('downloads');DESK=await claude.use('desktop');const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);const id=u&&await u.id();if(d&&id)DB=d.doc('data/users/'+id+'/setzeit')}}catch(e){}
+ syncNow();
+ try{st=DESK&&DESK.install?await DESK.install.state():'unavailable'}catch(e){}
+ const inApp=!!(DESK&&DESK.app);
+ $('appInfo').textContent=`Version ${VERSION} · ${inApp?'läuft als installiertes Programm':st==='installed'?'auf diesem Computer installiert':(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'läuft als Web-App':'läuft im Browser'}. Updates kommen automatisch, sobald eine neue Version veröffentlicht ist – deine Eingaben und Einstellungen bleiben erhalten.`;
+ $('install').hidden=st!=='available';
+ $('install').onclick=async()=>{try{const r=await DESK.install.request();toast(r==='installed'?'Programm wird installiert':'Installation abgebrochen')}catch(e){toast('Installation nicht möglich')}};
+ if(inApp){setIcon();setMenu()}
+}
+if(U.ver&&U.ver!==VERSION)setTimeout(()=>toast(`Aktualisiert auf Version ${VERSION}`,'Neuerungen',()=>{$('gear').click();$('log').hidden=false}),600);
+U.ver=VERSION;saveU();
+
+
+/* ===== Zeiterfassung (Kopie des Time Trackers, auf Drehtage zugeschnitten) ===== */
+const LST='setzeit_t_v1';
+let T=Object.assign({entries:[],run:null,rt:0},load(LST)||{});
+const pad=n=>String(n).padStart(2,'0');
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const isoOf=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const clk=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const hms=ms=>{const x=Math.max(0,Math.floor(ms/1e3));return Math.floor(x/3600)+':'+pad(Math.floor(x/60)%60)+':'+pad(x%60)};
+const hmm=ms=>{const m=Math.max(0,Math.round(ms/6e4));return Math.floor(m/60)+':'+pad(m%60)};
+const atT=(iso,hm)=>{const[y,m,d]=iso.split('-').map(Number),[h,mi]=hm.split(':').map(Number);return new Date(y,m-1,d,h,mi).getTime()};
+if(!T.ovr)T.ovr={};
+const live=()=>T.entries.filter(e=>!e.del);
+const dayEntries=day=>live().filter(e=>e.day===day).sort((a,b)=>a.start-b.start);
+const workOf=day=>{let w=dayEntries(day).reduce((s,e)=>s+(e.end-e.start),0);const r=T.run;if(r&&r.day===day&&!r.paused)w+=Date.now()-r.seg;return w};
+function saveT(){T._t=Date.now();store(LST,T);schedulePush();renderTimer()}
+function tAct(a){const now=Date.now(),r=T.run;
+ if(a==='start'){T.run={start:now,seg:now,paused:null,day:isoOf(now),proj:S.proj||''};T.rt=now;saveT();toast('Drehbeginn '+clk(now))}
+ else if(a==='pause'&&r&&!r.paused){T.entries.push({id:uid(),day:r.day,start:r.seg,end:now,proj:r.proj,u:now});r.paused=now;T.rt=now;saveT()}
+ else if(a==='resume'&&r&&r.paused){r.seg=now;r.paused=null;T.rt=now;saveT()}
+ else if(a==='stop'&&r)openStop();
+}
+/* Tag aus den Einträgen in „Drehtage & Arbeitsstunden“ einsortieren */
+function sortIntoDays(day,announce){
+ const L=dayEntries(day);if(!L.length){if(announce)toast('Keine Zeiten für diesen Tag');return}
+ const a=Math.min(...L.map(e=>e.start)),b=Math.max(...L.map(e=>e.end)),work=L.reduce((s,e)=>s+(e.end-e.start),0);
+ const o=T.ovr[day]&&!T.ovr[day].del?T.ovr[day]:null;
+ const hrs=o?`${o.beg}-${o.end}`:`${clk(a)}-${clk(b)}`,pause=o?String(o.pause):String(Math.max(0,Math.round((b-a-work)/6e4)));
+ syncRows();
+ const pristine=(r,i)=>!r.src&&!r.hrs&&!r.pause&&(i===0||!r.date);
+ const replaceAll=!S.rows.some(r=>r.src)&&S.rows.every(pristine);
+ let idx=replaceAll?-1:S.rows.findIndex((r,i)=>dateOf(i)===day);
+ if(idx>=0)Object.assign(S.rows[idx],{hrs,pause,src:'timer'});
+ else{
+  const list=replaceAll?[]:S.rows.map((r,i)=>Object.assign({},r,{date:dateOf(i)}));
+  list.push({date:day,hrs,pause,kind:'',src:'timer'});list.sort((x,y)=>x.date.localeCompare(y.date));
+  S.days=String(Math.min(60,list.length));S.start=list[0].date;S.rows=list.slice(0,60).map((r,i)=>Object.assign({},r,{date:i?r.date:''}));
+  idx=S.rows.findIndex((r,i)=>dateOf(i)===day);
+ }
+ fillFields();renderDays();render();saveS();
+ const el=$('dayList').children[idx];if(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+ if(announce)toast(`Tag ${idx+1} · ${fD(day)} eingetragen: ${hrs}, Pause ${pause} Min.`);
+}
+const shownDay=()=>T.run?T.run.day:isoOf(Date.now());
+function renderTimer(){
+ const r=T.run,now=Date.now(),day=shownDay();
+ $('tmrBtn').classList.toggle('run',!!r);
+ $('tProj').textContent=(r&&r.proj)||S.proj||'';
+ $('tClock').textContent=hms(workOf(day));
+ $('tStat').textContent=!r?'Bereit – tippe auf Drehbeginn.':r.paused?`Pause seit ${clk(r.paused)} · Drehbeginn ${clk(r.start)}`:`Läuft seit ${clk(r.seg)} · Drehbeginn ${clk(r.start)}`;
+ $('tBtns').innerHTML=!r?'<button class="btn pri big" type="button" data-t="start">▶ Drehbeginn</button>'
+  :(r.paused?'<button class="btn pri big" type="button" data-t="resume">▶ Weiter</button>':'<button class="btn big" type="button" data-t="pause">❚❚ Pause</button>')+'<button class="btn stop big" type="button" data-t="stop">■ Drehschluss</button>';
+ const L=dayEntries(day);
+ $('tDayLab').textContent=day===isoOf(now)?'Heute':fD(day);
+ const gaps=L.length>1?L.slice(1).reduce((s,e,i)=>s+Math.max(0,e.start-L[i].end),0):0;
+ $('tDaySum').textContent=L.length||r?`${hmm(workOf(day))} Std.${gaps?' · Pause '+Math.round(gaps/6e4)+' Min.':''}`:'';
+ const runRow=r&&!r.paused&&r.day===day?`<div class="ent"><span class="tm">${clk(r.seg)} – läuft</span><b>${hmm(now-r.seg)}</b><span></span></div>`:'';
+ $('tList').innerHTML=(L.map(e=>`<div class="ent" data-id="${esc(e.id)}"><span class="tm"><input type="time" data-f="start" value="${clk(e.start)}" aria-label="Beginn"> – <input type="time" data-f="end" value="${clk(e.end)}" aria-label="Ende"></span><b>${hmm(e.end-e.start)}</b><button class="icx" type="button" data-del aria-label="Eintrag löschen">✕</button></div>`).join('')+runRow)||'<div class="empty">Noch keine Zeiten an diesem Tag.</div>';
+}
+
+/* Drehschluss: vor dem Speichern Beginn/Ende/Pause in Minuten oder Stunden anpassen */
+let SD=null;
+const tm2m=v=>{const[h,m]=String(v||'0:0').split(':').map(Number);return h*60+(m||0)};
+const m2tm=m=>{m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+function openStop(){const r=T.run;if(!r)return;const now=Date.now(),L=dayEntries(r.day);
+ const end=r.paused?Math.max(...L.map(e=>e.end),r.paused):now;
+ const work=L.reduce((s,e)=>s+(e.end-e.start),0)+(r.paused?0:now-r.seg);
+ const start=Math.min(r.start,...L.map(e=>e.start));
+ SD={day:r.day};$('sDay').textContent=`${fD(r.day)}${r.proj?' · '+r.proj:''}`;
+ $('sBeg').value=clk(start);$('sEnd').value=clk(end);$('sPause').value=Math.max(0,Math.round((end-start-work)/6e4));
+ stopCalc();$('sdlg').showModal()}
+function stopCalc(){let span=tm2m($('sEnd').value)-tm2m($('sBeg').value);if(span<=0)span+=1440;const net=span-(+$('sPause').value||0);
+ $('sNet').textContent=net>0?`${Math.floor(net/60)}:${pad(net%60)} Std. · ${fH(net/60)}`:'Bitte prüfen';$('sSave').disabled=!(net>0)}
+document.querySelectorAll('#sdlg .adjb').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const f=$(g.dataset.for),d=+b.dataset.m;
+ if(f.type==='time')f.value=m2tm(tm2m(f.value)+d);else f.value=Math.max(0,(+f.value||0)+d);stopCalc()}));
+['sBeg','sEnd','sPause'].forEach(id=>$(id).addEventListener('input',stopCalc));
+$('sSave').onclick=()=>{const r=T.run;if(!r||!SD)return;const now=Date.now();
+ if(!r.paused&&now-r.seg>=1e3)T.entries.push({id:uid(),day:r.day,start:r.seg,end:now,proj:r.proj,u:now});
+ T.ovr[SD.day]={beg:$('sBeg').value,end:$('sEnd').value,pause:Math.max(0,+$('sPause').value||0),u:now};
+ T.run=null;T.rt=now;$('sdlg').close();saveT();sortIntoDays(SD.day,true);SD=null};
+const dropOvr=day=>{if(T.ovr[day])T.ovr[day]={del:true,u:Date.now()}};
+$('tBtns').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)tAct(b.dataset.t)});
+$('tList').addEventListener('change',e=>{const x=e.target,row=x.closest('[data-id]');if(!row||!x.dataset.f||!x.value)return;const en=T.entries.find(q=>q.id===row.dataset.id);if(!en)return;
+ en[x.dataset.f]=atT(en.day,x.value);if(en.end<=en.start)en.end+=864e5;en.u=Date.now();dropOvr(en.day);saveT();if(S.rows.some((r,i)=>dateOf(i)===en.day))sortIntoDays(en.day)});
+$('tList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const en=T.entries.find(q=>q.id===b.closest('[data-id]').dataset.id);if(!en)return;
+ en.del=true;en.u=Date.now();dropOvr(en.day);saveT();toast('Eintrag gelöscht','Rückgängig',()=>{en.del=false;en.u=Date.now();saveT()})});
+$('aDate').value=isoOf(Date.now());
+$('aAdd').onclick=()=>{const d=$('aDate').value,f=$('aFrom').value,t=$('aTo').value;if(!d||!f||!t){toast('Datum, Von und Bis ausfüllen');return}
+ let a=atT(d,f),b=atT(d,t);if(b<=a)b+=864e5;T.entries.push({id:uid(),day:d,start:a,end:b,proj:S.proj||'',u:Date.now()});dropOvr(d);saveT();sortIntoDays(d,true)};
+$('tAll').onclick=()=>{const days=[...new Set(live().map(e=>e.day))].sort();if(!days.length){toast('Noch keine Zeiten erfasst');return}days.forEach(d=>sortIntoDays(d));toast(`${days.length} ${days.length>1?'Tage':'Tag'} übernommen`)};
+$('tCsv').onclick=async()=>{const L=live().sort((a,b)=>a.start-b.start);const t=['Datum;Start;Ende;Dauer (h);Projekt',...L.map(e=>[new Date(e.start).toLocaleDateString('de-DE'),clk(e.start),clk(e.end),((e.end-e.start)/36e5).toFixed(2).replace('.',','),'"'+String(e.proj||'').replace(/"/g,'""')+'"'].join(';'))].join('\n');
+ try{await navigator.clipboard.writeText(t);toast('CSV kopiert')}catch(e){toast('Kopieren nicht erlaubt')}};
+$('tmrBtn').onclick=()=>{const on=U.hidden.includes('timer');U.hidden=on?U.hidden.filter(x=>x!=='timer'):[...U.hidden,'timer'];applyLayout();saveU();if(on)$('w-timer').scrollIntoView({behavior:'smooth',block:'start'})};
+setInterval(()=>{if(T.run)renderTimer()},1000);
+
+/* ===== Sync: Worker (wie Div-Tracker) oder Claude-Speicher ===== */
+let DB=null,pushT=null,syncing=false,again=false;
+const syncSt=t=>{$('syncSt').textContent=t};
+const workerOn=()=>/^https:\/\//.test(U.w||'')&&(U.c||'').length>=8;
+function schedulePush(){clearTimeout(pushT);pushT=setTimeout(syncNow,1500)}
+function mergeRemote(rem){
+ if(!rem||rem.app!=='setzeit')return;
+ if(rem.S&&(rem.S._t||0)>(S._t||0)){S=Object.assign({},DEF,rem.S);store(LSK,S);fillFields();renderDays();render()}
+ if(rem.T){const m=new Map(T.entries.map(e=>[e.id,e]));(rem.T.entries||[]).forEach(e=>{const l=m.get(e.id);if(!l||(e.u||0)>(l.u||0))m.set(e.id,e)});T.entries=[...m.values()];
+  Object.entries(rem.T.ovr||{}).forEach(([k,v])=>{if(!T.ovr[k]||(v.u||0)>(T.ovr[k].u||0))T.ovr[k]=v});
+  if((rem.T.rt||0)>(T.rt||0)){T.run=rem.T.run;T.rt=rem.T.rt}store(LST,T);renderTimer()}
+}
+const blob=()=>({app:'setzeit',v:VERSION,S,T:{entries:T.entries.filter(e=>!e.del||Date.now()-(e.u||0)<30*864e5),run:T.run,rt:T.rt,ovr:T.ovr}});
+async function rGet(){if(workerOn()){const r=await fetch(`${U.w.replace(/\/+$/,'')}/sz?c=${encodeURIComponent(U.c)}`,{cache:'no-store'});const j=await r.json();if(!j.ok)throw new Error(j.error||'Fehler');return j.data}
+ const sn=await DB.get();return sn.exists?sn.data():null}
+async function rPut(d){if(workerOn()){const r=await fetch(`${U.w.replace(/\/+$/,'')}/sz?c=${encodeURIComponent(U.c)}`,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json();if(!j.ok)throw new Error(j.error||'Fehler');return}
+ await DB.set(JSON.parse(JSON.stringify(d)))}
+async function syncNow(){
+ if(!workerOn()&&!DB){syncSt(U.w||U.c?'Worker-Adresse (https://…) und Sync-Code (mind. 8 Zeichen) eintragen.':'Nur auf diesem Gerät gespeichert.');return}
+ if(syncing){again=true;return}syncing=true;
+ try{mergeRemote(await rGet());await rPut(blob());syncSt(`Synchronisiert ${clk(Date.now())} Uhr · ${workerOn()?'über deinen Worker':'über dein Claude-Konto'}`)}
+ catch(e){syncSt('Sync nicht möglich: '+(e.message||e)+' – Daten bleiben auf diesem Gerät.')}
+ syncing=false;if(again){again=false;syncNow()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
+addEventListener('online',syncNow);
+setInterval(()=>{if(document.visibilityState==='visible')syncNow()},30000);
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
+function readHash(){const m=location.hash.match(/^#(sync|w)=([A-Za-z0-9_-]+)$/);if(!m)return;try{const o=b64d(m[2]);if(o.w&&/^https:\/\//.test(o.w))U.w=o.w;if(m[1]==='sync'&&o.c)U.c=o.c;saveU();history.replaceState(null,'',location.pathname+location.search);
+ setTimeout(()=>toast(m[1]==='sync'?'Gerät verbunden – Sync läuft':'Worker übernommen – jetzt einen eigenen Sync-Code erzeugen'),500);syncNow()}catch(e){}}
+readHash();addEventListener('hashchange',readHash);
+const appUrl=()=>location.origin+location.pathname;
+$('genCode').onclick=()=>{const a='abcdefghijkmnopqrstuvwxyz23456789',v=crypto.getRandomValues(new Uint8Array(16));$('uC').value=[...v].map(x=>a[x%a.length]).join('')};
+$('syncNow').onclick=()=>{U.w=$('uW').value.trim().replace(/\/+$/,'');U.c=$('uC').value.trim();saveU();syncNow()};
+const copyOut=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){$('pasteTx').value=t;toast('Kopieren nicht erlaubt')}};
+$('pairLink').onclick=()=>{if(!workerOn()){toast('Erst Worker-Adresse und Sync-Code speichern');return}copyOut(appUrl()+'#sync='+b64e({w:U.w,c:U.c}),'Link kopiert – auf dem Handy öffnen. Enthält deinen Sync-Code, nur selbst nutzen.')};
+$('inviteLink').onclick=()=>{if(!/^https:\/\//.test(U.w||'')){toast('Erst eine Worker-Adresse eintragen');return}copyOut(appUrl()+'#w='+b64e({w:U.w}),'Einladungslink kopiert – ohne deinen Code, jede Person nutzt eigene Daten.')};
+let PWA=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA=e;$('pwaInstall').hidden=false});
+$('pwaInstall').onclick=async()=>{if(!PWA)return;PWA.prompt();await PWA.userChoice;PWA=null;$('pwaInstall').hidden=true};
+if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)$('iosHint').hidden=false;
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').then(reg=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
+
+applyTheme();applyLayout();setLinks();fillFields();renderDays();render();renderTimer();appSetup();
+}
+</script>
+</body>
+</html>
