@@ -47,8 +47,8 @@ body{margin:0;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overfl
 .tsec h4{font-size:13px;color:var(--mute);font-weight:600;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
 .ent{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:15px}
 .ent:last-child{border-bottom:0}
-.ent .tm{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.ent input{height:38px;width:auto;min-width:0;padding:0 8px;font-size:15px}
+.ent .tm{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.ent input{height:40px;width:7.2em;min-width:0;padding:0 8px;font-size:16px;line-height:40px}
 .ent b{white-space:nowrap}
 .icx{width:38px;height:38px;border-radius:10px;border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
 .icx:hover{background:var(--field);color:var(--ink)}
@@ -57,7 +57,7 @@ body{margin:0;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overfl
 .wkr .h{text-align:right;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .wkr.today span:first-child{color:var(--ac);font-weight:700}
 .add3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:end}
-.add3 input{height:42px;padding:0 8px}
+.add3 input{height:44px;padding:0 10px;line-height:44px}
 .day.flash{animation:fl 1.6s ease-out}
 .adjr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 10px;align-items:center;margin:10px 0}
 .adjr input{height:46px;font-size:18px;font-variant-numeric:tabular-nums}
@@ -111,6 +111,12 @@ label small,.hint{color:var(--mute);font-weight:500}
 input,select,textarea{width:100%;height:48px;background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:16px Manrope,sans-serif;padding:0 13px}
 textarea{height:160px;padding:12px;font:14px/1.45 ui-monospace,Menlo,monospace}
 select option{background:var(--bg)}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:46px}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
+input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator{opacity:.55;margin-left:4px}
+select{-webkit-appearance:none;appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%239b9da4' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.status:empty{display:none}
 input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
 input.bad{border-color:var(--o3)}
 .seg{display:flex;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:3px;height:48px}
@@ -140,7 +146,7 @@ input.bad{border-color:var(--o3)}
 .day.drop,#w-days.drop{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
 .dtop{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 .dtop b{font-size:15px}.dtop span{color:var(--mute);font-size:13px;white-space:nowrap}
-.day input,.day select{height:42px;padding:0 10px}
+.day input,.day select{height:44px;padding:0 12px;line-height:44px}.day select{padding-right:34px}
 .mdl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.mdl select{max-width:420px}
 .chk{display:flex;gap:10px;align-items:center;font-weight:500;font-size:14px;margin:10px 0 0}.chk input{width:22px;height:22px}
 .dg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px}
@@ -158,6 +164,8 @@ input.bad{border-color:var(--o3)}
 .rules{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 12px}
 .rules td{padding:7px 4px;border-bottom:1px solid var(--line)}
 .rules td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rules td:nth-child(2){color:var(--mute)}
+@container (max-width:520px){.rules tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;border-bottom:1px solid var(--line);padding:6px 0}.rules td{border:0;padding:2px 4px}.rules td:nth-child(2){grid-row:2;grid-column:1/-1;font-size:13px}.rules td.n{grid-row:1;grid-column:2}}
 .src{font-size:13px;color:var(--mute);padding-left:18px;margin:6px 0 0}
 .src a{color:var(--ink)}
 /* Einstellungen */
@@ -373,7 +381,7 @@ dialog::backdrop{background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
-const VERSION='3.3.2';
+const VERSION='3.3.3';
 const CHANGELOG=['3.3.0 – Alle Kacheln frei in Breite und Höhe skalierbar (Anordnen-Modus: Ecke ziehen), Lücken schließen sich automatisch. Drehschluss mit Korrektur: Beginn, Ende und Pause per ±15 Min./±1 Std. anpassen, dann speichern. Wochendiagramm entfernt.','3.2.0 – Zeiterfassung am Laptop als schmale Seitenleiste wie am Handy. Link „Time Tracker“ oben entfernt.','3.1.0 – Neuer Name: Wrap, mit neuem Logo und App-Symbol.','3.0.0 – Web-App fürs Handy und den Laptop mit Sync (Worker + Sync-Code oder Claude-Konto). Zeiterfassung eingebaut (Symbol oben): Drehbeginn, Pause, Drehschluss – der Tag wird automatisch unter Drehtage einsortiert.','2.1.0 – Raster entfernt. Wählbare Berechnungsmodelle (TV FFS 2025, bvft/TV FFS 2018, Freie Praxis 9 Std., eigene Werte), Teiler für den Stundensatz, Tagesgage als Minimum, Samstag/Sonntag/Feiertag-Zuschläge pro Drehtag.','2.0.0 – Glas-Kacheln frei verschiebbar (langer Druck), 3 Layouts, Farbthema & Transparenz, eine Kachel pro Drehtag, Drag & Drop aus der Zeiterfassung, Kunden-Info-PDF, installierbar als Programm.','1.0.0 – Erster Überstundenrechner mit PDF-, CSV- und JSON-Export.'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -484,7 +492,7 @@ grid.addEventListener('contextmenu',e=>{if(document.body.classList.contains('edi
 const num=v=>{v=String(v??'').trim().replace(',','.');if(!v)return NaN;if(v.includes(':')){const[h,m]=v.split(':');return(+h||0)+(+m||0)/60}return Number(v)};
 const RANGE=/(\d{1,2})[:.](\d{2})\s*(?:-|–|—|bis)\s*(\d{1,2})[:.](\d{2})/i;
 function hrsOf(v){const m=String(v??'').match(RANGE);if(m){let a=+m[1]+m[2]/60,b=+m[3]+m[4]/60;if(b<=a)b+=24;return b-a}return num(v)}
-const fH=h=>(Math.round(h*100)/100).toLocaleString('de-DE',{maximumFractionDigits:2})+' Std.';
+const fH=h=>(Math.round(h*100)/100).toLocaleString('de-DE',{maximumFractionDigits:2})+'\u00a0Std.';
 const money=v=>new Intl.NumberFormat('de-DE',{style:'currency',currency:S.cur}).format(v);
 const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const wd=iso=>new Date(iso+'T12:00:00').toLocaleDateString('de-DE',{weekday:'long'});
@@ -545,7 +553,7 @@ const COLS={reg:'var(--ink)',o1:'var(--t1)',o2:'var(--t2)',o3:'var(--o3)'};
 function render(){
  const res=compute();R=res.ok?res:null;
  if(res.days)res.days.forEach((d,i)=>{const el=$('dayList').children[i];if(!el)return;
-  el.querySelector('[data-wd]').textContent=wd(d.date)+(d.dayPct?` · +${d.dayPct} %`:'');
+  el.querySelector('[data-wd]').textContent=wd(d.date)+(d.dayPct?` · +${d.dayPct}\u00a0%`:'');
   const ot=d.hours.o1+d.hours.o2+d.hours.o3;
   el.querySelector('[data-net]').textContent=d.okRow?`${fH(d.netHours)} netto${ot>0?' · '+fH(ot)+' Ü':''}`:'Eingabe prüfen';
   el.querySelector('[data-amt]').textContent=d.okRow?money(d.total):'–';
@@ -561,13 +569,14 @@ function render(){
  $('sub').textContent=`${money(T.total/n)} Ø pro Drehtag · Stundensatz ${money(cfg.hourlyRate)}`;
  $('bar').innerHTML=['reg','o1','o2','o3'].map(k=>`<i style="width:${T.total?T.amount[k]/T.total*100:0}%;background:${COLS[k]}"></i>`).join('')+`<i style="width:${T.total?T.amount.day/T.total*100:0}%;background:#c9a8ff"></i>`;
  $('note').textContent=`${n} ${n>1?'Drehtage':'Drehtag'} · ${fD(days[0].date)}${n>1?' – '+fD(days[n-1].date):''} · ${fH(T.hours.net)} netto nach Pausen`;
- const ex={reg:`bis ${fH(cfg.normalHours)} · Satz ${money(cfg.hourlyRate)}`,o1:`${fH(cfg.normalHours)}–${fH(cfg.tier2From)} · +${S.p1} %`,o2:`${fH(cfg.tier2From)}–${fH(cfg.tier3From)} · +${S.p2} %`,o3:`ab ${fH(cfg.tier3From)} · +${S.p3} %`};
- ['reg','o1','o2','o3'].forEach(k=>{const w=$('w-'+k);w.querySelector('[data-h]').textContent=fH(T.hours[k]);w.querySelector('[data-e]').textContent=money(T.amount[k]);w.querySelector('[data-x]').textContent=ex[k]});
+ const nh=v=>(Math.round(v*100)/100).toLocaleString('de-DE',{maximumFractionDigits:2});
+ const ex={reg:[`bis ${fH(cfg.normalHours)}`,`Satz ${money(cfg.hourlyRate)}`],o1:[`${nh(cfg.normalHours)}–${fH(cfg.tier2From)}`,`+${S.p1}\u00a0%`],o2:[`${nh(cfg.tier2From)}–${fH(cfg.tier3From)}`,`+${S.p2}\u00a0%`],o3:[`ab ${fH(cfg.tier3From)}`,`+${S.p3}\u00a0%`]};
+ ['reg','o1','o2','o3'].forEach(k=>{const w=$('w-'+k);w.querySelector('[data-h]').textContent=fH(T.hours[k]);w.querySelector('[data-e]').textContent=money(T.amount[k]);w.querySelector('[data-x]').innerHTML=ex[k].map(t=>`<span style="display:block;white-space:nowrap">${esc(t)}</span>`).join('')});
  $('dsum').innerHTML=`<span>Summe ${esc(fH(T.hours.net))} netto</span>${T.amount.day?`<span>Tageszuschläge ${esc(money(T.amount.day))}</span>`:''}<span>${esc(fH(T.hours.o1+T.hours.o2+T.hours.o3))} Überstunden</span><span>${esc(money(T.total))}</span>`;
  $('mdlDesc').textContent=(MODELS[S.model]||MODELS.custom).d;
- const rr=[['Regulär',`bis ${fH(cfg.normalHours)}${cfg.minDay&&cfg.dayRate?' · mind. Tagesgage':''}`,money(cfg.hourlyRate)],['1. Überstunde',`ab ${fH(cfg.normalHours)} · +${S.p1} %`,money(cfg.hourlyRate*(1+cfg.tier1Pct/100))],['2. Überstunde',`ab ${fH(cfg.tier2From)} · +${S.p2} %`,money(cfg.hourlyRate*(1+cfg.tier2Pct/100))],['3. Überstunde',`ab ${fH(cfg.tier3From)} · +${S.p3} %`,money(cfg.hourlyRate*(1+cfg.tier3Pct/100))]];
- rr.push(['Samstag / Sonntag / Feiertag',`+${S.sat} / +${S.sun} / +${S.hol} %`,'auf den Tag']);
- $('rules').innerHTML=rr.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${esc(r[2])}${r[2].includes('€')?' / Std.':''}</td></tr>`).join('');
+ const rr=[['Regulär',`bis ${fH(cfg.normalHours)}${cfg.minDay&&cfg.dayRate?' · mind. Tagesgage':''}`,money(cfg.hourlyRate)],['1. Überstunde',`ab ${fH(cfg.normalHours)} · +${S.p1}\u00a0%`,money(cfg.hourlyRate*(1+cfg.tier1Pct/100))],['2. Überstunde',`ab ${fH(cfg.tier2From)} · +${S.p2}\u00a0%`,money(cfg.hourlyRate*(1+cfg.tier2Pct/100))],['3. Überstunde',`ab ${fH(cfg.tier3From)} · +${S.p3}\u00a0%`,money(cfg.hourlyRate*(1+cfg.tier3Pct/100))]];
+ rr.push(['Samstag / Sonntag / Feiertag',`+${S.sat} / +${S.sun} / +${S.hol}\u00a0%`,'auf den Tag']);
+ $('rules').innerHTML=rr.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${esc(r[2])}${r[2].includes('€')?'\u00a0/\u00a0Std.':''}</td></tr>`).join('');
 }
 
 /* ===== Eingaben binden ===== */
