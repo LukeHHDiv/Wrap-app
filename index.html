@@ -147,6 +147,11 @@ input.bad{border-color:var(--o3)}
 .dtop{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 .dtop b{font-size:15px}.dtop span{color:var(--mute);font-size:13px;white-space:nowrap}
 .day input,.day select{height:44px;padding:0 12px;line-height:44px}.day select{padding-right:34px}
+.pbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;margin-bottom:14px}.pbar select{height:40px;font-size:15px}.pbar .btn{min-height:40px}
+@container (max-width:380px){.pbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.pbar select{grid-column:1/-1}}
+.cmask{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px;background:var(--field)}
+.cmt{margin-top:12px;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}.cmt b{font-size:14px;white-space:nowrap}.cmt .hint{font-size:12px}
+@container (max-width:380px){.cmt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cmt b{grid-column:1/-1;margin-top:6px}.cmt>span:first-child{display:none}}
 .mdl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.mdl select{max-width:420px}
 .chk{display:flex;gap:10px;align-items:center;font-weight:500;font-size:14px;margin:10px 0 0}.chk input{width:22px;height:22px}
 .dg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px}
@@ -219,8 +224,14 @@ dialog::backdrop{background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
   </div></div>
  </section>
  <section class="w" data-w="input" id="w-input">
+  <div class="pbar">
+   <select id="projSel" aria-label="Gespeichertes Projekt wählen"></select>
+   <button class="btn sm" id="projNew" type="button" title="Neues Projekt">+ Neu</button>
+   <button class="btn sm" id="resetBtn" type="button" title="Alle Werte dieses Projekts auf null">Zurücksetzen</button>
+   <button class="btn sm" id="projDel" type="button" aria-label="Projekt löschen" title="Projekt löschen">✕</button>
+  </div>
   <div class="form">
-   <div><label for="proj">Projekt</label><input id="proj" placeholder="z. B. Tatort – Folge 1182" autocomplete="off"></div>
+   <div><label for="proj">Projektname</label><input id="proj" placeholder="z. B. Tatort – Folge 1182" autocomplete="off"></div>
    <div><label>Honorarbasis</label><div class="seg" id="mode"><button type="button" data-m="d">Tagesgage</button><button type="button" data-m="h">Stunden</button></div></div>
    <div><label for="rate" id="rateL">Tagesgage</label><input id="rate" inputmode="decimal" placeholder="z. B. 400"></div>
    <div><label for="cur">Währung</label><select id="cur"><option>EUR</option><option>CHF</option><option>USD</option><option>GBP</option></select></div>
@@ -266,6 +277,24 @@ dialog::backdrop{background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
   <div class="wt"><span>So setzt sich der Betrag zusammen</span><button class="btn sm" id="xInfo" type="button" style="pointer-events:auto">Kunden-Info (PDF)</button></div>
   <div class="mdl"><label for="model2" style="margin:0">Berechnungsmodell</label><select id="model2" style="pointer-events:auto"></select></div>
   <p id="mdlDesc" style="font-size:14px"></p>
+  <div id="cmask" class="cmask" hidden>
+   <div class="form">
+    <div><label for="cm_norm">Normalarbeitszeit <small>Std.</small></label><input id="cm_norm" data-s="norm" inputmode="decimal"></div>
+    <div><label for="cm_div">Teiler <small>Tagesgage ÷</small></label><input id="cm_div" data-s="div" inputmode="decimal"></div>
+   </div>
+   <div class="tiers cmt">
+    <span></span><span class="hint">ab Stunde</span><span class="hint">Zuschlag %</span>
+    <b>1. Überstunde</b><input id="cm_a1" data-s="norm" inputmode="decimal" disabled title="= Normalarbeitszeit"><input id="cm_p1" data-s="p1" inputmode="decimal">
+    <b>2. Überstunde</b><input id="cm_a2" data-s="a2" inputmode="decimal"><input id="cm_p2" data-s="p2" inputmode="decimal">
+    <b>3. Überstunde</b><input id="cm_a3" data-s="a3" inputmode="decimal"><input id="cm_p3" data-s="p3" inputmode="decimal">
+   </div>
+   <div class="form" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px">
+    <div><label for="cm_sat">Samstag %</label><input id="cm_sat" data-s="sat" inputmode="decimal"></div>
+    <div><label for="cm_sun">Sonntag %</label><input id="cm_sun" data-s="sun" inputmode="decimal"></div>
+    <div><label for="cm_hol">Feiertag %</label><input id="cm_hol" data-s="hol" inputmode="decimal"></div>
+   </div>
+   <label class="chk"><input type="checkbox" id="cm_min" data-s="minDay"> Tagesgage gilt als Minimum</label>
+  </div>
   <p>Pro Tag zählen die Stunden am Set abzüglich der unbezahlten Pause. Bis zur Normalarbeitszeit gilt der einfache Stundensatz, darüber steigt der Zuschlag stufenweise.</p>
   <table class="rules" id="rules"></table>
   <p style="font-size:13px">Grundlage: Tarifvertrag für Film- und Fernsehschaffende (TV FFS) und die Gagenempfehlung der Berufsvereinigung Filmton (bvft). Für Selbstständige auf Rechnung sind das Empfehlungen – die bvft rät, die Tarifzuschläge auch auf Rechnung anzusetzen. Was gilt, steht im Vertrag.</p>
@@ -376,8 +405,8 @@ dialog::backdrop{background:rgba(0,0,0,.5);backdrop-filter:blur(4px)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
-const VERSION='3.4.0';
-const CHANGELOG=['3.4.0 – Start mit leeren Werten (0,00 €) und 1 Drehtag.','3.3.0 – Alle Kacheln frei in Breite und Höhe skalierbar (Anordnen-Modus: Ecke ziehen), Lücken schließen sich automatisch. Drehschluss mit Korrektur: Beginn, Ende und Pause per ±15 Min./±1 Std. anpassen, dann speichern. Wochendiagramm entfernt.','3.2.0 – Zeiterfassung am Laptop als schmale Seitenleiste wie am Handy. Link „Time Tracker“ oben entfernt.','3.1.0 – Neuer Name: Wrap, mit neuem Logo und App-Symbol.','3.0.0 – Web-App fürs Handy und den Laptop mit Sync (Worker + Sync-Code oder Claude-Konto). Zeiterfassung eingebaut (Symbol oben): Drehbeginn, Pause, Drehschluss – der Tag wird automatisch unter Drehtage einsortiert.','2.1.0 – Raster entfernt. Wählbare Berechnungsmodelle (TV FFS 2025, bvft/TV FFS 2018, Freie Praxis 9 Std., eigene Werte), Teiler für den Stundensatz, Tagesgage als Minimum, Samstag/Sonntag/Feiertag-Zuschläge pro Drehtag.','2.0.0 – Glas-Kacheln frei verschiebbar (langer Druck), 3 Layouts, Farbthema & Transparenz, eine Kachel pro Drehtag, Drag & Drop aus der Zeiterfassung, Kunden-Info-PDF, installierbar als Programm.','1.0.0 – Erster Überstundenrechner mit PDF-, CSV- und JSON-Export.'];
+const VERSION='3.5.0';
+const CHANGELOG=['3.5.0 – Mehrere Projekte speichern (Auswahl oben in den Eingaben), Zurücksetzen-Knopf, Maske für eigene Werte direkt im Rechner. Modell TV FFS 2018: 11. und 12. Std. je +25 %.','3.4.0 – Start mit leeren Werten (0,00 €) und 1 Drehtag.','3.3.0 – Alle Kacheln frei in Breite und Höhe skalierbar (Anordnen-Modus: Ecke ziehen), Lücken schließen sich automatisch. Drehschluss mit Korrektur: Beginn, Ende und Pause per ±15 Min./±1 Std. anpassen, dann speichern. Wochendiagramm entfernt.','3.2.0 – Zeiterfassung am Laptop als schmale Seitenleiste wie am Handy. Link „Time Tracker“ oben entfernt.','3.1.0 – Neuer Name: Wrap, mit neuem Logo und App-Symbol.','3.0.0 – Web-App fürs Handy und den Laptop mit Sync (Worker + Sync-Code oder Claude-Konto). Zeiterfassung eingebaut (Symbol oben): Drehbeginn, Pause, Drehschluss – der Tag wird automatisch unter Drehtage einsortiert.','2.1.0 – Raster entfernt. Wählbare Berechnungsmodelle (TV FFS 2025, bvft/TV FFS 2018, Freie Praxis 9 Std., eigene Werte), Teiler für den Stundensatz, Tagesgage als Minimum, Samstag/Sonntag/Feiertag-Zuschläge pro Drehtag.','2.0.0 – Glas-Kacheln frei verschiebbar (langer Druck), 3 Layouts, Farbthema & Transparenz, eine Kachel pro Drehtag, Drag & Drop aus der Zeiterfassung, Kunden-Info-PDF, installierbar als Programm.','1.0.0 – Erster Überstundenrechner mit PDF-, CSV- und JSON-Export.'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LSK='setzeit_v2',LSU='setzeit_ui_v2';
@@ -387,9 +416,9 @@ const todayISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezone
 
 const MODELS={
  ffs25:{n:'TV FFS ab Mai 2025 (Film/TV, Tarif)',v:{norm:'10',div:'10',a2:'11',a3:'12',p1:'25',p2:'50',p3:'100',minDay:true},d:'Tagesgage für 10 Std. (50-Std.-Woche). 11. Stunde +25 %, 12. Stunde +50 %. Eine 13. Stunde ist nach dem neuen Tarif nicht mehr zulässig – falls sie doch anfällt, rechnet die 3. Stufe sie mit +100 %. Stundensatz = 1/10 der Tagesgage.'},
- ffs18:{n:'bvft / TV FFS 2018 (ältere Regel)',v:{norm:'10',div:'10',a2:'12',a3:'13',p1:'25',p2:'60',p3:'100',minDay:true},d:'Empfehlung der Berufsvereinigung Filmton nach der Tarifeinigung 2018: 1/10 der Tagesgage, 11. und 12. Stunde +25 %, 13. Stunde +60 %, danach +100 %.'},
+ ffs18:{n:'TV FFS 2018 / bvft (11. + 12. Std. je +25 %)',v:{norm:'10',div:'10',a2:'11',a3:'12',p1:'25',p2:'25',p3:'60',minDay:true},d:'Regel aus der Tarifeinigung 2018, so auch in der Gagenempfehlung der Berufsvereinigung Filmton (bvft): 1/10 der Tagesgage, 1. Überstunde (11. Std.) +25 %, 2. Überstunde (12. Std.) ebenfalls +25 %, 3. Überstunde (13. Std.) +60 %. Für jede weitere Stunde sieht die bvft +100 % vor – dafür bei Bedarf „Eigene Werte“ nutzen.'},
  free9:{n:'Freie Praxis 9 Std. (Werbung, Imagefilm, Doku)',v:{norm:'9',div:'9',a2:'10',a3:'12',p1:'25',p2:'50',p3:'70',minDay:true},d:'Tagesgage für 9 reine Arbeitsstunden, Stundensatz = Tagesgage ÷ 9. 10. Stunde +25 %, 11. und 12. Stunde +50 %, ab der 13. Stunde +70 % (verhandelbar bis +100 %). Verbreitete Praxis bei freien Kamera- und Tonleuten; kein Tarifvertrag.'},
- custom:{n:'Eigene Werte',v:null,d:'Eigene Stufen und Zuschläge – in den Einstellungen unter Berechnung.'}};
+ custom:{n:'Eigene Werte',v:null,d:'Trage deine vereinbarten Werte direkt hier ein – sie gelten nur für dieses Projekt.'}};
 const CALC_DEF=Object.assign({model:'ffs25',pause:'60',sat:'25',sun:'75',hol:'100'},MODELS.ffs25.v);
 const DEF=Object.assign({proj:'',cur:'EUR',mode:'d',rate:'',days:'1',hrs:'',start:'',rows:[]},CALC_DEF,{pause:'0'});
 let S=Object.assign({},DEF,load(LSK)||{});if(!S.model)Object.assign(S,CALC_DEF);if(!S.div)S.div=S.norm;if(S.minDay===undefined)S.minDay=true;if(!S.start)S.start=todayISO();if(!Array.isArray(S.rows))S.rows=[];
@@ -402,10 +431,18 @@ const PRESETS={
 const TT_URL='https://claude.ai/artifact/LErgzutVcFnXQSR8o3DsBq',VALO_URL='https://claude.ai/artifact/2VycHSYH9ynqu4VAuewmV5';
 const UDEF={mode:'dark',ac:'#7fd1a8',glass:55,blur:18,layout:'std',order:PRESETS.std.order.slice(),span:Object.assign({},PRESETS.std.span),dense:false,hidden:['timer'],w:'',c:'',brand:0,tt:TT_URL,valo:VALO_URL,ver:''};
 let U=Object.assign({},UDEF,load(LSU)||{});
+/* ===== Projekte ===== */
+const LSP='wrap_projects_v1';
+const pid=()=>'p'+Math.random().toString(36).slice(2,9);
+let PJ=load(LSP);
+if(!PJ||!PJ.items){PJ={items:{}};const id=pid();S._t=S._t||Date.now();PJ.items[id]=S;U.cur=id;store(LSP,PJ)}
+const liveP=()=>Object.entries(PJ.items).filter(([,v])=>v&&!v.del);
+if(!PJ.items[U.cur]||PJ.items[U.cur].del){const f=liveP()[0];if(f)U.cur=f[0];else{const id=pid();PJ.items[id]=Object.assign({},DEF,{start:todayISO(),_t:Date.now()});U.cur=id}}
+S=Object.assign({},DEF,PJ.items[U.cur]);PJ.items[U.cur]=S;
 if(!U.brandV2){if(U.ver&&U.brand>0)U.brand=U.brand+1;else U.brand=0;U.brandV2=1}
 if(!U.layoutV4){U.layoutV4=1;if(U.layout!=='custom'&&PRESETS[U.layout]){U.order=PRESETS[U.layout].order.slice();U.span=Object.assign({},PRESETS[U.layout].span)}}
 if(!U.order.includes('timer')){U.order.unshift('timer');U.span.timer=4;if(!U.hidden.includes('timer'))U.hidden.push('timer')}
-const saveS=()=>{S._t=Date.now();store(LSK,S);schedulePush()},saveU=()=>store(LSU,U);
+const saveS=()=>{S._t=Date.now();PJ.items[U.cur]=S;store(LSP,PJ);store(LSK,S);schedulePush();renderProj()},saveU=()=>store(LSU,U);
 
 /* ===== Name & Logo ===== */
 const BRANDS=[
@@ -580,10 +617,24 @@ function render(){
 const FIELDS=['proj','cur','rate','days','hrs','norm','div','pause','a2','a3','p1','p2','p3','sat','sun','hol'];
 const MODEL_KEYS=['norm','div','a2','a3','p1','p2','p3'];
 ['model','model2'].forEach(id=>$(id).innerHTML=Object.entries(MODELS).map(([k,m])=>`<option value="${k}">${esc(m.n)}</option>`).join(''));
-function fillFields(){FIELDS.forEach(k=>$(k).value=S[k]);$('a1').value=S.norm;$('model').value=$('model2').value=S.model;$('minDay').checked=!!S.minDay;
+function fillFields(){FIELDS.forEach(k=>$(k).value=S[k]);document.querySelectorAll('#cmask [data-s]').forEach(x=>{const k=x.dataset.s;if(x.type==='checkbox')x.checked=!!S[k];else x.value=S[k]??''});$('cmask').hidden=S.model!=='custom';$('a1').value=S.norm;$('model').value=$('model2').value=S.model;$('minDay').checked=!!S.minDay;
  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));$('rateL').textContent=S.mode==='d'?'Tagesgage':'Stundensatz'}
 FIELDS.forEach(k=>$(k).addEventListener('input',()=>{S[k]=$(k).value;if(k==='norm')$('a1').value=S.norm;if(MODEL_KEYS.includes(k)&&S.model!=='custom'){S.model='custom';$('model').value=$('model2').value='custom'}if(['days','hrs','pause'].includes(k))renderDays();render();saveS()}));
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;fillFields();render();saveS()});
+document.querySelectorAll('#cmask [data-s]').forEach(x=>x.addEventListener('input',()=>{const k=x.dataset.s;S[k]=x.type==='checkbox'?x.checked:x.value;
+ if(k==='norm'){$('cm_a1').value=x.value;$('a1').value=x.value}if($(k)&&$(k)!==x){if($(k).type==='checkbox')$(k).checked=!!S[k];else $(k).value=S[k]}if(k==='minDay')$('minDay').checked=!!S[k];
+ render();saveS()}));
+function renderProj(){const L=liveP().sort((a,b)=>(b[1]._t||0)-(a[1]._t||0));
+ $('projSel').innerHTML=L.map(([id,v])=>`<option value="${esc(id)}"${id===U.cur?' selected':''}>${esc(v.proj||'Ohne Namen')}${v.days&&+v.days>1?' · '+esc(v.days)+' Tage':''}</option>`).join('');$('projDel').disabled=L.length<2&&!S.proj&&!S.rate}
+function openProj(id){if(!PJ.items[id]||PJ.items[id].del)return;U.cur=id;saveU();S=Object.assign({},DEF,PJ.items[id]);PJ.items[id]=S;fillFields();renderDays();render();renderTimer();renderProj()}
+const freshS=()=>Object.assign({},DEF,{model:S.model,norm:S.norm,div:S.div,a2:S.a2,a3:S.a3,p1:S.p1,p2:S.p2,p3:S.p3,sat:S.sat,sun:S.sun,hol:S.hol,minDay:S.minDay,cur:S.cur,mode:S.mode,start:todayISO(),rows:[],zeroV1:1});
+$('projSel').addEventListener('change',e=>openProj(e.target.value));
+$('projNew').onclick=()=>{const id=pid();PJ.items[id]=Object.assign(freshS(),{_t:Date.now()});store(LSP,PJ);openProj(id);saveS();$('proj').focus();toast('Neues Projekt angelegt – gib ihm einen Namen')};
+$('resetBtn').onclick=()=>{const old=JSON.parse(JSON.stringify(S));S=Object.assign(freshS(),{proj:S.proj});fillFields();renderDays();render();saveS();
+ toast('Alle Werte auf null gesetzt','Rückgängig',()=>{S=Object.assign({},DEF,old);fillFields();renderDays();render();saveS()})};
+$('projDel').onclick=()=>{const id=U.cur,old=PJ.items[id],name=old.proj||'Ohne Namen';PJ.items[id]={del:true,_t:Date.now()};
+ const n=liveP()[0];if(n)openProj(n[0]);else{const nid=pid();PJ.items[nid]=Object.assign(freshS(),{_t:Date.now()});openProj(nid)}saveS();
+ toast(`„${name}“ gelöscht`,'Rückgängig',()=>{PJ.items[id]=Object.assign(old,{_t:Date.now()});openProj(id);saveS()})};
 function setModel(k){S.model=k;const m=MODELS[k];if(m&&m.v)Object.assign(S,m.v);fillFields();renderDays();render();saveS();if(m&&m.v)toast('Modell: '+m.n)}
 ['model','model2'].forEach(id=>$(id).addEventListener('change',e=>setModel(e.target.value)));
 $('minDay').addEventListener('change',e=>{S.minDay=e.target.checked;render();saveS()});
@@ -773,12 +824,15 @@ const hmm=ms=>{const m=Math.max(0,Math.round(ms/6e4));return Math.floor(m/60)+':
 const atT=(iso,hm)=>{const[y,m,d]=iso.split('-').map(Number),[h,mi]=hm.split(':').map(Number);return new Date(y,m-1,d,h,mi).getTime()};
 if(!T.ovr)T.ovr={};
 const live=()=>T.entries.filter(e=>!e.del);
-const dayEntries=day=>live().filter(e=>e.day===day).sort((a,b)=>a.start-b.start);
+T.entries.forEach(e=>{if(!e.pid)e.pid=U.cur});
+const curPid=()=>T.run&&T.run.pid?T.run.pid:U.cur;
+const dayEntries=(day,p=curPid())=>live().filter(e=>e.day===day&&e.pid===p).sort((a,b)=>a.start-b.start);
+const okey=(day,p=U.cur)=>p+'|'+day;
 const workOf=day=>{let w=dayEntries(day).reduce((s,e)=>s+(e.end-e.start),0);const r=T.run;if(r&&r.day===day&&!r.paused)w+=Date.now()-r.seg;return w};
 function saveT(){T._t=Date.now();store(LST,T);schedulePush();renderTimer()}
 function tAct(a){const now=Date.now(),r=T.run;
- if(a==='start'){T.run={start:now,seg:now,paused:null,day:isoOf(now),proj:S.proj||''};T.rt=now;saveT();toast('Drehbeginn '+clk(now))}
- else if(a==='pause'&&r&&!r.paused){T.entries.push({id:uid(),day:r.day,start:r.seg,end:now,proj:r.proj,u:now});r.paused=now;T.rt=now;saveT()}
+ if(a==='start'){T.run={start:now,seg:now,paused:null,day:isoOf(now),proj:S.proj||'',pid:U.cur};T.rt=now;saveT();toast('Drehbeginn '+clk(now))}
+ else if(a==='pause'&&r&&!r.paused){T.entries.push({id:uid(),day:r.day,start:r.seg,end:now,proj:r.proj,pid:r.pid||U.cur,u:now});r.paused=now;T.rt=now;saveT()}
  else if(a==='resume'&&r&&r.paused){r.seg=now;r.paused=null;T.rt=now;saveT()}
  else if(a==='stop'&&r)openStop();
 }
@@ -786,7 +840,7 @@ function tAct(a){const now=Date.now(),r=T.run;
 function sortIntoDays(day,announce){
  const L=dayEntries(day);if(!L.length){if(announce)toast('Keine Zeiten für diesen Tag');return}
  const a=Math.min(...L.map(e=>e.start)),b=Math.max(...L.map(e=>e.end)),work=L.reduce((s,e)=>s+(e.end-e.start),0);
- const o=T.ovr[day]&&!T.ovr[day].del?T.ovr[day]:null;
+ const ov=T.ovr[okey(day)],o=ov&&!ov.del?ov:null;
  const hrs=o?`${o.beg}-${o.end}`:`${clk(a)}-${clk(b)}`,pause=o?String(o.pause):String(Math.max(0,Math.round((b-a-work)/6e4)));
  syncRows();
  const pristine=(r,i)=>!r.src&&!r.hrs&&!r.pause&&(i===0||!r.date);
@@ -837,10 +891,11 @@ document.querySelectorAll('#sdlg .adjb').forEach(g=>g.addEventListener('click',e
  if(f.type==='time')f.value=m2tm(tm2m(f.value)+d);else f.value=Math.max(0,(+f.value||0)+d);stopCalc()}));
 ['sBeg','sEnd','sPause'].forEach(id=>$(id).addEventListener('input',stopCalc));
 $('sSave').onclick=()=>{const r=T.run;if(!r||!SD)return;const now=Date.now();
- if(!r.paused&&now-r.seg>=1e3)T.entries.push({id:uid(),day:r.day,start:r.seg,end:now,proj:r.proj,u:now});
- T.ovr[SD.day]={beg:$('sBeg').value,end:$('sEnd').value,pause:Math.max(0,+$('sPause').value||0),u:now};
+ if(!r.paused&&now-r.seg>=1e3)T.entries.push({id:uid(),day:r.day,start:r.seg,end:now,proj:r.proj,pid:r.pid||U.cur,u:now});
+ if(r.pid&&r.pid!==U.cur&&PJ.items[r.pid]&&!PJ.items[r.pid].del)openProj(r.pid);
+ T.ovr[okey(SD.day)]={beg:$('sBeg').value,end:$('sEnd').value,pause:Math.max(0,+$('sPause').value||0),u:now};
  T.run=null;T.rt=now;$('sdlg').close();saveT();sortIntoDays(SD.day,true);SD=null};
-const dropOvr=day=>{if(T.ovr[day])T.ovr[day]={del:true,u:Date.now()}};
+const dropOvr=day=>{const k=okey(day);if(T.ovr[k])T.ovr[k]={del:true,u:Date.now()}};
 $('tBtns').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)tAct(b.dataset.t)});
 $('tList').addEventListener('change',e=>{const x=e.target,row=x.closest('[data-id]');if(!row||!x.dataset.f||!x.value)return;const en=T.entries.find(q=>q.id===row.dataset.id);if(!en)return;
  en[x.dataset.f]=atT(en.day,x.value);if(en.end<=en.start)en.end+=864e5;en.u=Date.now();dropOvr(en.day);saveT();if(S.rows.some((r,i)=>dateOf(i)===en.day))sortIntoDays(en.day)});
@@ -848,7 +903,7 @@ $('tList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');i
  en.del=true;en.u=Date.now();dropOvr(en.day);saveT();toast('Eintrag gelöscht','Rückgängig',()=>{en.del=false;en.u=Date.now();saveT()})});
 $('aDate').value=isoOf(Date.now());
 $('aAdd').onclick=()=>{const d=$('aDate').value,f=$('aFrom').value,t=$('aTo').value;if(!d||!f||!t){toast('Datum, Von und Bis ausfüllen');return}
- let a=atT(d,f),b=atT(d,t);if(b<=a)b+=864e5;T.entries.push({id:uid(),day:d,start:a,end:b,proj:S.proj||'',u:Date.now()});dropOvr(d);saveT();sortIntoDays(d,true)};
+ let a=atT(d,f),b=atT(d,t);if(b<=a)b+=864e5;T.entries.push({id:uid(),day:d,start:a,end:b,proj:S.proj||'',pid:U.cur,u:Date.now()});dropOvr(d);saveT();sortIntoDays(d,true)};
 $('tAll').onclick=()=>{const days=[...new Set(live().map(e=>e.day))].sort();if(!days.length){toast('Noch keine Zeiten erfasst');return}days.forEach(d=>sortIntoDays(d));toast(`${days.length} ${days.length>1?'Tage':'Tag'} übernommen`)};
 $('tCsv').onclick=async()=>{const L=live().sort((a,b)=>a.start-b.start);const t=['Datum;Start;Ende;Dauer (h);Projekt',...L.map(e=>[new Date(e.start).toLocaleDateString('de-DE'),clk(e.start),clk(e.end),((e.end-e.start)/36e5).toFixed(2).replace('.',','),'"'+String(e.proj||'').replace(/"/g,'""')+'"'].join(';'))].join('\n');
  try{await navigator.clipboard.writeText(t);toast('CSV kopiert')}catch(e){toast('Kopieren nicht erlaubt')}};
@@ -862,12 +917,21 @@ const workerOn=()=>/^https:\/\//.test(U.w||'')&&(U.c||'').length>=8;
 function schedulePush(){clearTimeout(pushT);pushT=setTimeout(syncNow,1500)}
 function mergeRemote(rem){
  if(!rem||rem.app!=='setzeit')return;
- if(rem.S&&(rem.S._t||0)>(S._t||0)){S=Object.assign({},DEF,rem.S);store(LSK,S);fillFields();renderDays();render()}
+ let curChanged=false;
+ if(rem.P&&rem.P.items){Object.entries(rem.P.items).forEach(([id,v])=>{const l=PJ.items[id];if(v&&(!l||(v._t||0)>(l._t||0))){PJ.items[id]=v;if(id===U.cur)curChanged=true}});
+  const pristine=v=>v&&!v.del&&!v.proj&&!v.rate&&!v.hrs&&!(v.rows||[]).some(x=>x&&(x.hrs||x.src));
+  const remLive=Object.entries(rem.P.items).filter(([,v])=>v&&!v.del);
+  if(remLive.length)Object.keys(PJ.items).forEach(id=>{if(!rem.P.items[id]&&pristine(PJ.items[id])&&!T.entries.some(e=>e.pid===id)){delete PJ.items[id];if(id===U.cur){U.cur=remLive.sort((x,y)=>(y[1]._t||0)-(x[1]._t||0))[0][0];curChanged=true;saveU()}}});
+  store(LSP,PJ)}
+ else if(rem.S&&(rem.S._t||0)>(S._t||0)){PJ.items[U.cur]=Object.assign({},DEF,rem.S);curChanged=true;store(LSP,PJ)}
+ if(curChanged||!PJ.items[U.cur]||PJ.items[U.cur].del){const c=PJ.items[U.cur];if(!c||c.del){const f=liveP()[0];if(f)U.cur=f[0];else{const id=pid();PJ.items[id]=Object.assign(freshS(),{_t:Date.now()});U.cur=id}saveU()}
+  S=Object.assign({},DEF,PJ.items[U.cur]);PJ.items[U.cur]=S;store(LSK,S);fillFields();renderDays();render()}
+ renderProj();
  if(rem.T){const m=new Map(T.entries.map(e=>[e.id,e]));(rem.T.entries||[]).forEach(e=>{const l=m.get(e.id);if(!l||(e.u||0)>(l.u||0))m.set(e.id,e)});T.entries=[...m.values()];
   Object.entries(rem.T.ovr||{}).forEach(([k,v])=>{if(!T.ovr[k]||(v.u||0)>(T.ovr[k].u||0))T.ovr[k]=v});
   if((rem.T.rt||0)>(T.rt||0)){T.run=rem.T.run;T.rt=rem.T.rt}store(LST,T);renderTimer()}
 }
-const blob=()=>({app:'setzeit',v:VERSION,S,T:{entries:T.entries.filter(e=>!e.del||Date.now()-(e.u||0)<30*864e5),run:T.run,rt:T.rt,ovr:T.ovr}});
+const blob=()=>({app:'setzeit',v:VERSION,S,P:PJ,T:{entries:T.entries.filter(e=>!e.del||Date.now()-(e.u||0)<30*864e5),run:T.run,rt:T.rt,ovr:T.ovr}});
 async function rGet(){if(workerOn()){const r=await fetch(`${U.w.replace(/\/+$/,'')}/sz?c=${encodeURIComponent(U.c)}`,{cache:'no-store'});const j=await r.json();if(!j.ok)throw new Error(j.error||'Fehler');return j.data}
  const sn=await DB.get();return sn.exists?sn.data():null}
 async function rPut(d){if(workerOn()){const r=await fetch(`${U.w.replace(/\/+$/,'')}/sz?c=${encodeURIComponent(U.c)}`,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json();if(!j.ok)throw new Error(j.error||'Fehler');return}
@@ -898,7 +962,7 @@ $('pwaInstall').onclick=async()=>{if(!PWA)return;PWA.prompt();await PWA.userChoi
 if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)$('iosHint').hidden=false;
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').then(reg=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
 
-applyTheme();applyLayout();setLinks();fillFields();renderDays();render();renderTimer();appSetup();
+applyTheme();applyLayout();setLinks();fillFields();renderDays();render();renderTimer();renderProj();appSetup();
 }
 </script>
 </body>
